@@ -20,6 +20,8 @@
     <script src="https://cdn.jsdelivr.net/npm/bwip-js@4.3.0/dist/bwip-js-min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script src="https://unpkg.com/mammoth@1.9.0/mammoth.browser.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
     <script src="https://unpkg.com/html5-qrcode"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -190,7 +192,7 @@
                     </button>
                 </div>
 
-                <button onclick="openCloudSyncModal()" id="btn-cloud-sync" title="Shared Cloud Connection Settings" class="flex items-center gap-1 text-xs font-medium px-2.5 py-1.5 rounded-lg border theme-elevated hover:border-emerald-500 transition">
+                <button onclick="openCloudSyncModal()" id="btn-cloud-sync" title="Shared Cloud Connection Settings" class="hidden items-center gap-1 text-xs font-medium px-2.5 py-1.5 rounded-lg border theme-elevated hover:border-emerald-500 transition">
                     <span id="cloud-sync-dot" class="h-2 w-2 rounded-full bg-amber-400"></span>
                     <span id="cloud-sync-lbl" class="text-[11px] font-mono">Local Cache</span>
                 </button>
@@ -321,7 +323,7 @@
                     All browsers use the same deployment-configured Supabase project and room. Run the supplied <code>wms_no_login_workspace_migration_fixed.sql</code> once in the project SQL Editor. Cloud data is authoritative; browser storage is only a temporary recovery cache and cannot redirect a browser to another workspace. To change the project or room, update <code>EMBEDDED_CLOUD_DEFAULTS</code> in this HTML and redeploy the same file to every device.
                 </p>
                 <p class="rounded-lg border border-amber-500/40 bg-amber-500/10 p-2.5 text-amber-300 leading-relaxed">
-                    Security: this is a no-login shared workspace. Anyone with the deployed app and its public Supabase key can read and change shared cloud data in the configured room. Do not store passwords, personal data or confidential information here. Only Notes and To-Do data are stored in this shared cloud workspace. Bulk & Labels, Carrier Labels, Trailer Shipping, Feedback and File Manager data remain on this device. To-Do profile passwords are browser-local convenience locks, not cloud security controls.
+                    Security: this is a no-login shared workspace. Anyone with the deployed app and its public Supabase key can read and change shared cloud data in the configured room. Do not store passwords, personal data or confidential information here. Only Notes and To-Do data are stored in this shared cloud workspace. Bulk & Labels, Carrier Labels, Trailer Shipping and File Manager data remain on this device. Feedback and Notes/To-Do data are included in the shared cloud snapshot. To-Do profile passwords are browser-local convenience locks, not cloud security controls.
                 </p>
                 <div>
                     <label class="block text-[10px] font-mono uppercase theme-text-dim mb-1">Sync Provider</label>
@@ -967,8 +969,14 @@ FF-DPD02, SKU-505, 40, DOCK-A</textarea>
                             <div class="flex theme-input p-0.5 rounded-lg border text-[11px] font-mono">
                                 <button onclick="switchShiftBatchPreset('FF')" id="btn-shift-preset-FF" class="px-2 py-0.5 rounded font-bold bg-emerald-600 text-white">FF</button>
                                 <button onclick="switchShiftBatchPreset('NC')" id="btn-shift-preset-NC" class="px-2 py-0.5 rounded font-bold theme-text-muted">NC</button>
+                                <span id="custom-shift-preset-buttons" class="contents"></span>
                             </div>
-                            <button onclick="toggleShiftBatchEditor()" class="text-[11px] text-emerald-500 hover:underline font-semibold">Edit</button>
+                            <div class="flex items-center gap-2">
+                                <button onclick="createShiftBatchPreset()" class="text-[11px] text-emerald-500 hover:underline font-semibold">+ Preset</button>
+                                <button onclick="renameShiftBatchPreset()" class="text-[11px] text-emerald-500 hover:underline font-semibold">Rename</button>
+                                <button onclick="deleteShiftBatchPreset()" class="text-[11px] text-rose-400 hover:underline font-semibold">Delete</button>
+                                <button onclick="toggleShiftBatchEditor()" class="text-[11px] text-emerald-500 hover:underline font-semibold">Edit</button>
+                            </div>
                         </div>
                     </div>
 
@@ -1052,6 +1060,8 @@ FF-DPD02, SKU-505, 40, DOCK-A</textarea>
                                     <option value="4">4px</option>
                                 </select>
                             </label>
+                            <button onclick="saveCarrierDefaults()" class="px-2 py-0.5 rounded bg-emerald-600/15 border border-emerald-500/40 text-emerald-400 font-bold hover:bg-emerald-600 hover:text-white" title="Save these label settings as your defaults">Save Defaults</button>
+                            <button onclick="resetCarrierDefaults()" class="px-2 py-0.5 rounded theme-elevated border font-bold">Reset</button>
                             <button onclick="showCarrierPrintLayoutPreview()" class="px-2 py-0.5 rounded bg-indigo-600/20 border border-indigo-500/40 text-indigo-400 font-bold hover:bg-indigo-600 hover:text-white">Print Layout</button>
                             <span id="cl-range-badge" class="text-xs font-mono text-emerald-500 font-bold">FF-RM26111901 (×2 copies)</span>
                         </div>
@@ -1245,8 +1255,8 @@ FF-DPD02, SKU-505, 40, DOCK-A</textarea>
                         <div class="flex items-center justify-between text-[11px]">
                             <button onclick="resetSimpleTwoLineNote()" class="text-emerald-500 hover:underline font-semibold">2-Line Default</button>
                             <label class="text-blue-400 hover:underline cursor-pointer font-semibold">
-                                Import .CSV/.TXT
-                                <input type="file" accept=".csv,.txt,.xlsx,.xls" onchange="importFileIntoNotes(event)" class="hidden">
+                                Import DOCX / PPTX / CSV / TXT / XLSX
+                                <input type="file" accept=".doc,.docx,.ppt,.pptx,.csv,.txt,.xlsx,.xls" onchange="importFileIntoNotes(event)" class="hidden">
                             </label>
                         </div>
                     </div>
@@ -1266,7 +1276,11 @@ FF-DPD02, SKU-505, 40, DOCK-A</textarea>
                             <div class="grid grid-cols-2 gap-1.5">
                                 <div>
                                     <label class="block text-[10px] uppercase theme-text-dim mb-1">Size (pt)</label>
-                                    <input type="number" id="note-font-pt" value="44" min="1" max="150" oninput="applyExactFontSize(this.value)" class="w-full theme-input border rounded-lg px-1.5 py-1 text-xs font-mono font-bold text-center outline-none">
+                                    <div class="flex items-center gap-1">
+                                        <button type="button" onclick="stepNoteFontSize(-2)" class="px-2 py-1 theme-elevated border rounded" title="Decrease selected text font size">−</button>
+                                        <input type="number" id="note-font-pt" value="44" min="1" max="150" onchange="applyExactFontSize(this.value)" class="w-full theme-input border rounded-lg px-1.5 py-1 text-xs font-mono font-bold text-center outline-none">
+                                        <button type="button" onclick="stepNoteFontSize(2)" class="px-2 py-1 theme-elevated border rounded" title="Increase selected text font size">+</button>
+                                    </div>
                                 </div>
                                 <div>
                                     <label class="block text-[10px] uppercase theme-text-dim mb-1">Spacing</label>
@@ -1312,6 +1326,11 @@ FF-DPD02, SKU-505, 40, DOCK-A</textarea>
                                     <option value="6px">6px</option>
                                 </select>
                             </div>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button type="button" onclick="saveNoteDefaults()" class="px-2 py-1 rounded bg-emerald-600/15 border border-emerald-500/40 text-emerald-400 text-[10px] font-bold">Save Note Defaults</button>
+                            <button type="button" onclick="resetNoteDefaults()" class="px-2 py-1 rounded theme-elevated border text-[10px] font-bold">Reset Defaults</button>
                         </div>
 
                         <div id="excel-ribbon-tools" class="hidden grid grid-cols-2 gap-2">
@@ -1459,7 +1478,7 @@ FF-DPD02, SKU-505, 40, DOCK-A</textarea>
                     <!-- Inline Non-Blocking AI Suggest Chips for To-Do -->
                     <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5 text-[10px] font-mono">
                         <span class="text-emerald-500 font-bold shrink-0 flex items-center gap-1">
-                            <i data-lucide="sparkles" class="w-3 h-3"></i> AI Suggest:
+                            <i data-lucide="sparkles" class="w-3 h-3"></i> Quick ideas:
                         </span>
                         <div id="todo-ai-suggest-chips" class="flex items-center gap-1.5"></div>
                     </div>
@@ -1544,7 +1563,7 @@ FF-DPD02, SKU-505, 40, DOCK-A</textarea>
                         <button onclick="execIphoneNoteCmd('underline')" class="px-2 py-1 rounded theme-elevated border underline">U</button>
                         <button onclick="insertIphoneChecklistItem()" class="px-2 py-1 rounded theme-elevated border font-semibold">☑ Check</button>
                         <button onclick="execIphoneNoteCmd('hiliteColor','#fef08a')" class="px-2 py-1 rounded bg-yellow-200 text-zinc-900 font-bold text-[11px]">Hi</button>
-                        <button onclick="applyNoteAiSuggestion()" class="px-2 py-1 rounded bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-mono text-[10px] font-bold hover:bg-emerald-600 hover:text-white transition" title="Insert Smart Note Line">✦ AI Suggest</button>
+                        <button onclick="applyNoteQuickAction()" class="px-2 py-1 rounded bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-mono text-[10px] font-bold hover:bg-emerald-600 hover:text-white transition" title="Insert a context-aware note checklist">✦ Insert Checklist</button>
                     </div>
                     <div class="flex items-center gap-2 text-[10px] font-mono theme-text-dim">
                         <span id="note-word-stats">0 words</span>
@@ -2468,6 +2487,7 @@ FF-DPD02, SKU-505, 40, DOCK-A</textarea>
         if (!Array.isArray(savedCarriers)) savedCarriers = DEFAULT_CARRIERS;
         let allShiftPresets = readStoredJson('wmsAllShiftPresetsV1', null) || JSON.parse(JSON.stringify(SHIFT_BATCH_PRESETS));
         if (!isPlainObject(allShiftPresets)) allShiftPresets = JSON.parse(JSON.stringify(SHIFT_BATCH_PRESETS));
+        if (!allShiftPresets[activeShiftPresetKey]) activeShiftPresetKey = 'FF';
         let shiftBatchConfig = allShiftPresets[activeShiftPresetKey] || allShiftPresets.FF;
         let carrierUsageLedger = readStoredJson('wmsCarrierDailyUsageV1', {});
         if (!isPlainObject(carrierUsageLedger)) carrierUsageLedger = {};
@@ -2476,6 +2496,11 @@ FF-DPD02, SKU-505, 40, DOCK-A</textarea>
         function renderShiftBatchPills() {
             const box = document.getElementById('shift-batch-summary-pills');
             if (box) box.innerHTML = shiftBatchConfig.map(item => `<span class="px-2 py-0.5 rounded theme-elevated border font-semibold">${escapeHtml(item.client)}-${escapeHtml(item.carrier)} <b class="text-emerald-500">(${item.qty})</b></span>`).join('');
+            renderCustomShiftPresetButtons();
+        }
+        function renderCustomShiftPresetButtons() {
+            const box=document.getElementById('custom-shift-preset-buttons'); if(!box) return;
+            box.innerHTML=Object.keys(allShiftPresets).filter(k=>!['FF','NC'].includes(k)).map(k=>`<button onclick="switchShiftBatchPreset('${String(k).replace(/\\/g,'\\\\').replace(/'/g,"\\'")}')" class="px-2 py-0.5 rounded font-bold ${activeShiftPresetKey===k?'bg-emerald-600 text-white':'theme-text-muted'}">${escapeHtml(k)}</button>`).join('');
         }
         function toggleShiftBatchEditor() {
             const ed = document.getElementById('shift-batch-editor'); ed.classList.toggle('hidden');
@@ -2505,12 +2530,32 @@ FF-DPD02, SKU-505, 40, DOCK-A</textarea>
             renderShiftBatchPills();
             if (!document.getElementById('shift-batch-editor').classList.contains('hidden')) renderShiftBatchEditorRows();
             safeLocalCacheWrite('wmsAllShiftPresetsV1', allShiftPresets);
+            renderCustomShiftPresetButtons();
+        }
+        function createShiftBatchPreset() {
+            const name=prompt('Name this new batch preset (e.g. DPD, RETURNS):'); if(!name || !name.trim()) return;
+            const key=name.trim().toUpperCase().replace(/[^A-Z0-9_-]/g,'_').slice(0,16);
+            if(allShiftPresets[key]) return showToast('A preset with that name already exists.');
+            allShiftPresets[key]=JSON.parse(JSON.stringify(shiftBatchConfig));
+            safeLocalCacheWrite('wmsAllShiftPresetsV1',allShiftPresets); switchShiftBatchPreset(key); pushStateToCloud(true); showToast(`Created ${key} preset. Edit its rows and save.`);
+        }
+        function renameShiftBatchPreset() {
+            if(['FF','NC'].includes(activeShiftPresetKey)) return showToast('Built-in presets cannot be renamed. Create a custom copy instead.');
+            const name=prompt('Rename preset:',activeShiftPresetKey); if(!name || !name.trim()) return;
+            const key=name.trim().toUpperCase().replace(/[^A-Z0-9_-]/g,'_').slice(0,16); if(allShiftPresets[key] && key!==activeShiftPresetKey) return showToast('That preset name already exists.');
+            allShiftPresets[key]=allShiftPresets[activeShiftPresetKey]; delete allShiftPresets[activeShiftPresetKey]; activeShiftPresetKey=key; safeLocalCacheWrite('wmsAllShiftPresetsV1',allShiftPresets); switchShiftBatchPreset(key); renderCustomShiftPresetButtons(); pushStateToCloud(true);
+        }
+        function deleteShiftBatchPreset() {
+            if(['FF','NC'].includes(activeShiftPresetKey)) return showToast('Built-in FF and NC presets cannot be deleted.');
+            if(!confirm(`Delete the ${activeShiftPresetKey} preset?`)) return;
+            delete allShiftPresets[activeShiftPresetKey]; safeLocalCacheWrite('wmsAllShiftPresetsV1',allShiftPresets); switchShiftBatchPreset('FF'); renderCustomShiftPresetButtons(); pushStateToCloud(true); showToast('Custom preset deleted.');
         }
         function saveShiftBatchRules() {
             allShiftPresets[activeShiftPresetKey] = JSON.parse(JSON.stringify(shiftBatchConfig));
             safeLocalCacheWrite('wmsAllShiftPresetsV1', allShiftPresets);
             renderShiftBatchPills();
             toggleShiftBatchEditor();
+            pushStateToCloud(true);
             showToast(`Saved ${activeShiftPresetKey} shift batch!`);
         }
 
@@ -2696,6 +2741,12 @@ FF-DPD02, SKU-505, 40, DOCK-A</textarea>
             }
             try { bwipjs.toCanvas(document.getElementById('cl-preview-canvas'), { bcid: 'code128', text: item.fullCode, scale: isLand ? 3 : 2, height: barH, includetext: true, textxalign: 'center', textsize: 11, backgroundcolor: 'ffffff' }); } catch (e) {}
         }
+
+        function getCarrierDefaultsFromUi() { return { serialSize: document.getElementById('cl-serial-size')?.value || 'lg', barHeight: document.getElementById('cl-bar-height-custom')?.value || '11', showPenSpace: document.getElementById('cl-show-penspace')?.checked ?? true, serialBg: document.getElementById('cl-serial-bg-color')?.value || '#18181b', marginEnabled: document.getElementById('cl-margin-enabled')?.checked ?? true, marginMm: document.getElementById('cl-print-margin-mm')?.value || '4', borderWidth: document.getElementById('cl-border-width')?.value || '2' }; }
+        function applyCarrierDefaults(d) { if (!d) return; const set=(id,v)=>{const el=document.getElementById(id); if(el && v!==undefined) { if(el.type==='checkbox') el.checked=!!v; else el.value=String(v); }}; set('cl-serial-size',d.serialSize); set('cl-bar-height-custom',d.barHeight); set('cl-show-penspace',d.showPenSpace); set('cl-serial-bg-color',d.serialBg); set('cl-margin-enabled',d.marginEnabled); set('cl-print-margin-mm',d.marginMm); set('cl-border-width',d.borderWidth); renderSelectedCarrierMockup(); }
+        function saveCarrierDefaults() { safeLocalCacheWrite('wmsCarrierPrintDefaultsV1', getCarrierDefaultsFromUi()); showToast('Carrier label defaults saved on this device.'); }
+        function resetCarrierDefaults() { const d={serialSize:'lg',barHeight:'11',showPenSpace:true,serialBg:'#18181b',marginEnabled:true,marginMm:'4',borderWidth:'2'}; safeLocalCacheWrite('wmsCarrierPrintDefaultsV1',d); applyCarrierDefaults(d); showToast('Carrier label defaults restored.'); }
+        function applySavedCarrierDefaults() { const d=readStoredJson('wmsCarrierPrintDefaultsV1',null); if(d) applyCarrierDefaults(d); }
 
         function showCarrierPrintLayoutPreview() {
             const marginMm = parseInt(document.getElementById('cl-print-margin-mm')?.value) || 4;
@@ -3115,16 +3166,48 @@ FF-DPD02, SKU-505, 40, DOCK-A</textarea>
         async function importFileIntoNotes(e) {
             const file = e.target.files?.[0];
             if (!file) return;
+            const ext = (file.name.split('.').pop() || '').toLowerCase();
             try {
-                const imported = await readUploadedFileAsText(file);
-                const lines = imported.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
-                if (!lines.length) return showToast('The selected file contains no note lines.');
+                let importedHtml = '';
+                if (ext === 'docx') {
+                    if (!window.mammoth) throw new Error('Word import library did not load. Check your internet connection and try again.');
+                    const result = await window.mammoth.convertToHtml({ arrayBuffer: await file.arrayBuffer() });
+                    importedHtml = result.value || '';
+                } else if (ext === 'pptx') {
+                    if (!window.JSZip) throw new Error('PowerPoint import library did not load. Check your internet connection and try again.');
+                    const zip = await JSZip.loadAsync(await file.arrayBuffer());
+                    const slideFiles = Object.keys(zip.files).filter(n => /^ppt\/slides\/slide\d+\.xml$/i.test(n)).sort((a,b) => Number(a.match(/slide(\d+)/i)?.[1] || 0) - Number(b.match(/slide(\d+)/i)?.[1] || 0));
+                    const slideHtml = [];
+                    for (let i = 0; i < slideFiles.length; i++) {
+                        const xmlText = await zip.file(slideFiles[i]).async('text');
+                        const xml = new DOMParser().parseFromString(xmlText, 'application/xml');
+                        const paragraphs = [...xml.getElementsByTagName('a:p')].map(p => [...p.getElementsByTagName('a:t')].map(t => t.textContent || '').join('')).filter(t => t.trim());
+                        if (paragraphs.length) slideHtml.push(`<h2>Slide ${i + 1}</h2>${paragraphs.map(t => `<p>${escapeHtml(t)}</p>`).join('')}`);
+                    }
+                    importedHtml = slideHtml.join('<hr>');
+                } else if (ext === 'doc' || ext === 'ppt') {
+                    throw new Error('Legacy .doc and .ppt files are not reliably readable in a browser. Open the file in Word/PowerPoint and save it as .docx or .pptx, then import that version.');
+                } else {
+                    const imported = await readUploadedFileAsText(file);
+                    if (/\.xlsx?$/i.test(file.name)) {
+                        if (!window.XLSX) throw new Error('Spreadsheet import library did not load.');
+                        const wb = XLSX.read(await file.arrayBuffer(), { type: 'array' });
+                        importedHtml = wb.SheetNames.map(name => `<h2>${escapeHtml(name)}</h2>${XLSX.utils.sheet_to_html(wb.Sheets[name])}`).join('<hr>');
+                    } else {
+                        const lines = imported.split(/\r?\n/).filter(line => line.trim());
+                        importedHtml = lines.map(line => `<p>${escapeHtml(line)}</p>`).join('');
+                    }
+                }
+                if (!importedHtml.trim()) return showToast('The selected file contains no readable text.');
                 const body = document.getElementById('a4-word-body');
-                body.innerHTML = lines.map(line => `<div contenteditable="true" onfocus="lastFocusedEditable=this" style="font-size: 20pt;" class="font-bold uppercase outline-none w-full">${escapeHtml(line)}</div>`).join('');
+                body.innerHTML = sanitizeNoteHtml(importedHtml);
+                body.querySelectorAll('p, h1, h2, h3, li, div').forEach(node => { node.setAttribute('contenteditable', 'true'); node.classList.add('outline-none'); });
+                body.querySelectorAll('p').forEach(node => { if (!node.style.fontSize) node.style.fontSize = '20pt'; });
+                lastFocusedEditable = body.querySelector('[contenteditable="true"]');
                 autoFitA4Content();
                 persistActiveNoteDraft();
                 const saved = await pushStateToCloud(true);
-                showToast(saved ? `Imported ${lines.length} line(s) and saved to cloud.` : `Imported ${lines.length} line(s); cloud save is not confirmed.`);
+                showToast(saved ? `Imported ${file.name} and saved to cloud.` : `Imported ${file.name}; cloud save is not confirmed.`);
             } catch (error) { showToast(error.message || 'Could not import the selected Notes file.'); }
             finally { e.target.value = ''; }
         }
@@ -3141,21 +3224,47 @@ FF-DPD02, SKU-505, 40, DOCK-A</textarea>
             autoFitA4Content();
         }
 
-        function applyExactFontSize(ptVal) {
-            const pt = Math.min(150, Math.max(1, parseInt(ptVal) || 24));
+        let savedNoteSelectionRange = null;
+        document.addEventListener('selectionchange', () => {
             const sel = window.getSelection();
-            if (sel && sel.rangeCount > 0 && !sel.isCollapsed) {
-                const range = sel.getRangeAt(0), span = document.createElement('span');
-                span.style.fontSize = `${pt}pt`; span.appendChild(range.extractContents()); range.insertNode(span);
-            } else if (lastFocusedEditable) {
-                lastFocusedEditable.style.fontSize = `${pt}pt`;
-            } else {
-                const firstBlock = document.querySelector('#a4-word-body [contenteditable="true"]');
-                if (firstBlock) firstBlock.style.fontSize = `${pt}pt`;
-            }
-            autoFitA4Content();
-            persistActiveNoteDraft();
+            const body = document.getElementById('a4-word-body');
+            if (sel && sel.rangeCount && body && body.contains(sel.anchorNode) && body.contains(sel.focusNode)) savedNoteSelectionRange = sel.getRangeAt(0).cloneRange();
+        });
+        function getNoteSelectionRange() {
+            const sel = window.getSelection();
+            if (sel && sel.rangeCount && !sel.isCollapsed) return sel.getRangeAt(0).cloneRange();
+            return savedNoteSelectionRange ? savedNoteSelectionRange.cloneRange() : null;
         }
+        function applyExactFontSize(ptVal) {
+            const pt = Math.min(150, Math.max(1, parseInt(ptVal, 10) || 24));
+            const body = document.getElementById('a4-word-body');
+            const range = getNoteSelectionRange();
+            if (range && body && body.contains(range.commonAncestorContainer) && !range.collapsed) {
+                const span = document.createElement('span');
+                span.style.fontSize = `${pt}pt`;
+                try { span.appendChild(range.extractContents()); range.insertNode(span); } catch (_) { if (lastFocusedEditable) lastFocusedEditable.style.fontSize = `${pt}pt`; }
+                const sel = window.getSelection(); sel.removeAllRanges(); const caret = document.createRange(); caret.selectNodeContents(span); caret.collapse(false); sel.addRange(caret);
+                savedNoteSelectionRange = null;
+            } else {
+                const target = lastFocusedEditable && body?.contains(lastFocusedEditable) ? lastFocusedEditable : body?.querySelector('[contenteditable="true"]');
+                if (target) target.style.fontSize = `${pt}pt`;
+            }
+            const input = document.getElementById('note-font-pt'); if (input) input.value = pt;
+            autoFitA4Content(); persistActiveNoteDraft();
+        }
+        function stepNoteFontSize(delta) {
+            const input = document.getElementById('note-font-pt');
+            const current = parseInt(input?.value || '24', 10) || 24;
+            applyExactFontSize(Math.min(150, Math.max(1, current + delta)));
+        }
+        function rememberNoteEditor(el) { lastFocusedEditable = el; }
+        document.addEventListener('mousedown', (event) => { if (event.target.closest('[onclick^="stepNoteFontSize"]')) event.preventDefault(); });
+        function getNoteDefaultsFromUi() {
+            return { orientation: a4Orientation, marginEnabled: document.getElementById('a4-margin-enabled')?.checked ?? true, printMarginMm: document.getElementById('a4-print-margin-mm')?.value || '8', borderWidth: document.getElementById('a4-border-width')?.value || '4px', lineSpacing: document.getElementById('a4-word-body')?.style.lineHeight || '1.2', fontPt: document.getElementById('note-font-pt')?.value || '44' };
+        }
+        function saveNoteDefaults() { const d = getNoteDefaultsFromUi(); safeLocalCacheWrite('wmsNoteDefaultsV2', d); pushStateToCloud(true); showToast('Note layout defaults saved for this workspace.'); }
+        function resetNoteDefaults() { const d = { orientation: 'landscape', marginEnabled: true, printMarginMm: '8', borderWidth: '4px', lineSpacing: '1.2', fontPt: '44' }; safeLocalCacheWrite('wmsNoteDefaultsV2', d); applyCloudNoteLayout(d); const fs = document.getElementById('note-font-pt'); if (fs) fs.value = d.fontPt; showToast('Note defaults restored.'); }
+        function applySavedNoteDefaults() { const d = readStoredJson('wmsNoteDefaultsV2', null); if (d) { applyCloudNoteLayout(d); const fs = document.getElementById('note-font-pt'); if (fs && d.fontPt) fs.value = d.fontPt; } }
         function applyNoteLineSpacing(val) { document.getElementById('a4-word-body').style.lineHeight = val; autoFitA4Content(); persistActiveNoteDraft(); }
         let a4UserZoomPct = 100;
 
@@ -3209,7 +3318,7 @@ FF-DPD02, SKU-505, 40, DOCK-A</textarea>
         function addA4TextBlock() {
             const div = document.createElement('div');
             div.className = 'relative group w-full';
-            div.innerHTML = `<button type="button" title="Remove" class="hidden group-hover:block absolute -top-2 right-0 px-2 py-0.5 bg-rose-600 text-white rounded text-xs font-bold print:hidden">×</button><div contenteditable="true" onfocus="lastFocusedEditable=this" style="font-size:24pt" class="font-bold uppercase outline-none">NEW NOTE LINE</div>`;
+            div.innerHTML = `<button type="button" title="Remove" class="hidden group-hover:block absolute -top-2 right-0 px-2 py-0.5 bg-rose-600 text-white rounded text-xs font-bold print:hidden">×</button><div contenteditable="true" onfocus="lastFocusedEditable=this" style="font-size:${Math.min(150, Math.max(1, Number(document.getElementById('note-font-pt')?.value) || 24))}pt" class="font-bold uppercase outline-none">NEW NOTE LINE</div>`;
             div.querySelector('button').addEventListener('click', function () { removeA4NoteBlock(this); });
             document.getElementById('a4-word-body').appendChild(div);
             autoFitA4Content();
@@ -3742,7 +3851,10 @@ FF-DPD02, SKU-505, 40, DOCK-A</textarea>
             const localMutationTs = Math.max(Number(lastLocalMutationAt) || 0, persistedMutationTs);
             const excelBody = document.getElementById('a4-excel-body');
             return {
-                schemaVersion: 5,
+                schemaVersion: 6,
+                feedbackList: cloneCloudJson(Array.isArray(feedbackList) ? feedbackList : []),
+                allShiftPresets: cloneCloudJson(allShiftPresets),
+                carrierPrintDefaults: cloneCloudJson(getCarrierDefaultsFromUi()),
                 todoStoreByUser: cloneCloudJson(todoStoreByUser),
                 savedTodoBatchesByUser: cloneCloudJson(savedTodoBatchesByUser),
                 iphoneNotesByUser: cloneCloudJson(iphoneNotesByUser),
@@ -3759,7 +3871,8 @@ FF-DPD02, SKU-505, 40, DOCK-A</textarea>
                     lineSpacing: document.getElementById('a4-word-body')?.style.lineHeight || '1.2',
                     borderWidth: document.getElementById('a4-border-width')?.value || '4px',
                     printMarginMm: document.getElementById('a4-print-margin-mm')?.value || '8',
-                    marginEnabled: document.getElementById('a4-margin-enabled')?.checked ?? true
+                    marginEnabled: document.getElementById('a4-margin-enabled')?.checked ?? true,
+                    fontPt: document.getElementById('note-font-pt')?.value || '44'
                 },
                 updatedAt: localMutationTs ? new Date(localMutationTs).toISOString() : new Date(0).toISOString()
             };
@@ -3926,7 +4039,7 @@ FF-DPD02, SKU-505, 40, DOCK-A</textarea>
 
         function stripLocalOnlyCloudFields(snapshot) {
             if (!isPlainObject(snapshot)) return null;
-            const clean = { schemaVersion: 5 };
+            const clean = { schemaVersion: 6 };
             const objectKeys = [
                 'todoStoreByUser', 'savedTodoBatchesByUser', 'iphoneNotesByUser',
                 'customUserShiftBatches', 'savedNoteTemplates', 'activeNoteIdByUser', 'noteLayout'
@@ -3934,6 +4047,9 @@ FF-DPD02, SKU-505, 40, DOCK-A</textarea>
             objectKeys.forEach(key => {
                 clean[key] = isPlainObject(snapshot[key]) ? cloneCloudJson(snapshot[key]) : {};
             });
+            if (Array.isArray(snapshot.feedbackList)) clean.feedbackList = snapshot.feedbackList.filter(f => isPlainObject(f)).slice(0, 1000).map(f => ({ id:String(f.id || ''), createdAt:String(f.createdAt || ''), name:String(f.name || 'User').slice(0,80), cat:String(f.cat || 'General').slice(0,80), comment:String(f.comment || '').slice(0,4000) }));
+            if (isPlainObject(snapshot.allShiftPresets)) clean.allShiftPresets = cloneCloudJson(snapshot.allShiftPresets);
+            if (isPlainObject(snapshot.carrierPrintDefaults)) clean.carrierPrintDefaults = cloneCloudJson(snapshot.carrierPrintDefaults);
             clean.hiddenBuiltinNoteTemplates = Array.isArray(snapshot.hiddenBuiltinNoteTemplates)
                 ? snapshot.hiddenBuiltinNoteTemplates.filter(key => typeof key === 'string') : [];
             clean.activeNoteDraftHtml = typeof snapshot.activeNoteDraftHtml === 'string' ? snapshot.activeNoteDraftHtml : '';
@@ -4034,6 +4150,9 @@ FF-DPD02, SKU-505, 40, DOCK-A</textarea>
                 safeLocalCacheWrite('wmsIphoneNotesByUserV1', iphoneNotesByUser);
                 applied = true;
             }
+            if (Array.isArray(snap.feedbackList)) { feedbackList = snap.feedbackList; safeLocalCacheWrite('wmsFeedbackBoardV1', feedbackList); renderFeedbackBoard(); applied = true; }
+            if (isPlainObject(snap.allShiftPresets)) { allShiftPresets = cloneCloudJson(snap.allShiftPresets); safeLocalCacheWrite('wmsAllShiftPresetsV1', allShiftPresets); if (allShiftPresets[activeShiftPresetKey]) shiftBatchConfig = allShiftPresets[activeShiftPresetKey]; renderShiftBatchPills(); applied = true; }
+            if (isPlainObject(snap.carrierPrintDefaults)) { safeLocalCacheWrite('wmsCarrierPrintDefaultsV1', snap.carrierPrintDefaults); applyCarrierDefaults(snap.carrierPrintDefaults); applied = true; }
             if (isPlainObject(snap.customUserShiftBatches)) {
                 customUserShiftBatches = cloneCloudJson(snap.customUserShiftBatches);
                 safeLocalCacheWrite('wmsCustomUserShiftBatchesV1', customUserShiftBatches);
@@ -4104,6 +4223,8 @@ FF-DPD02, SKU-505, 40, DOCK-A</textarea>
             if (margin && layout.printMarginMm !== undefined) margin.value = String(Math.min(25, Math.max(0, Number(layout.printMarginMm) || 0)));
             const marginEnabled = document.getElementById('a4-margin-enabled');
             if (marginEnabled && typeof layout.marginEnabled === 'boolean') marginEnabled.checked = layout.marginEnabled;
+            const fontPt = document.getElementById('note-font-pt'); if (fontPt && layout.fontPt !== undefined) fontPt.value = String(Math.min(150, Math.max(1, Number(layout.fontPt) || 44)));
+            safeLocalCacheWrite('wmsNoteDefaultsV2', layout);
             safeLocalCacheWrite('wmsNoteLayoutV1', layout);
             autoFitA4Content();
         }
@@ -4960,22 +5081,17 @@ FF-DPD02, SKU-505, 40, DOCK-A</textarea>
             inp?.focus();
         }
 
-        function applyNoteAiSuggestion() {
-            const ed = document.getElementById('iphone-note-editor');
-            if (!ed) return;
+        function applyNoteQuickAction() {
+            const ed = document.getElementById('iphone-note-editor'); if (!ed) return;
             const now = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
             const txt = (ed.innerText || '').toLowerCase();
-            let line = `[${now}] Shift check: labels verified, bay clear, exceptions logged.`;
-            if (txt.includes('carrier') || txt.includes('rm') || txt.includes('dpd')) {
-                line = `[${now}] Carrier run check: serial range, copy count, and scan test complete.`;
-            } else if (txt.includes('trailer') || txt.includes('seal')) {
-                line = `[${now}] Trailer check: seal intact, load count matched, manifest ready.`;
-            }
-            const div = document.createElement('div');
-            div.textContent = line;
-            ed.appendChild(div);
-            persistIphoneNote();
-            showToast("Inserted concise AI note suggestion.");
+            const items = txt.includes('trailer') || txt.includes('seal')
+                ? ['Trailer / bay:', 'Seal number verified:', 'Load count matched:', 'Manifest and scan check:', 'Exceptions / action:']
+                : txt.includes('carrier') || txt.includes('dpd') || txt.includes('royal mail') || txt.includes('label')
+                ? ['Carrier / service:', 'Serial range checked:', 'Label and copy count:', 'Test scan completed:', 'Exceptions / action:']
+                : ['Shift / area:', 'Checks completed:', 'Outstanding tasks:', 'Issues / escalation:', 'Handover to:'];
+            const section = document.createElement('div'); section.innerHTML = `<p><strong>[${now}] Shift checklist</strong></p><ul>${items.map(x => `<li>${escapeHtml(x)} __________________</li>`).join('')}</ul>`;
+            ed.appendChild(section); persistIphoneNote(); showToast('Inserted a checklist matched to the note topic.');
         }
 
         function execIphoneNoteCmd(cmd, val = null) {
@@ -5438,7 +5554,7 @@ FF-DPD02, SKU-505, 40, DOCK-A</textarea>
 
         let feedbackList = readStoredJson('wmsFeedbackBoardV1', []);
         if (!Array.isArray(feedbackList)) feedbackList = [];
-        function submitFeedbackComment() { const c = document.getElementById('fb-comment').value.trim(); if (!c) return; feedbackList.unshift({ id: `feedback:${Date.now()}:${Math.random().toString(36).slice(2,7)}`, createdAt: new Date().toISOString(), name: document.getElementById('fb-name').value || 'User', cat: document.getElementById('fb-category').value, comment: c }); safeLocalCacheWrite('wmsFeedbackBoardV1', feedbackList); document.getElementById('fb-comment').value = ''; renderFeedbackBoard(); showToast('Feedback saved on this device.'); }
+        async function submitFeedbackComment() { const c = document.getElementById('fb-comment').value.trim(); if (!c) return; feedbackList.unshift({ id: `feedback:${Date.now()}:${Math.random().toString(36).slice(2,7)}`, createdAt: new Date().toISOString(), name: document.getElementById('fb-name').value || 'User', cat: document.getElementById('fb-category').value, comment: c }); safeLocalCacheWrite('wmsFeedbackBoardV1', feedbackList); document.getElementById('fb-comment').value = ''; renderFeedbackBoard(); const saved = await pushStateToCloud(true); showToast(saved ? 'Feedback posted to the shared board.' : 'Feedback saved locally; cloud sync is pending or unavailable.'); }
         function submitFeedbackToGitHub() { window.open(`https://github.com/hp-shash/barcode-generator/issues/new?title=Feedback&body=${encodeURIComponent(document.getElementById('fb-comment').value)}`, '_blank'); }
         function renderFeedbackBoard() { document.getElementById('fb-comments-list').innerHTML = feedbackList.map(f => `<div class="p-3 rounded-lg border theme-input text-xs"><b>${escapeHtml(f.name)}</b> [${escapeHtml(f.cat)}]: ${escapeHtml(f.comment)}</div>`).join(''); }
 
@@ -5717,10 +5833,12 @@ FF-DPD02, SKU-505, 40, DOCK-A</textarea>
             saveWorkspaceState(true);
             refreshTodoUserDropdown();
             switchShiftBatchPreset(activeShiftPresetKey, true);
+            applySavedCarrierDefaults();
             renderBulkColumnEditor();
             renderClientCarrierPresets();
             renderShiftBatchPills();
             renderFeedbackBoard();
+            applySavedNoteDefaults();
             saveAndRenderTodos(true);
             generateTrailerSingleMasterCode();
             renderTrailerManifest();

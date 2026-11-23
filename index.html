@@ -152,6 +152,40 @@
         ::-webkit-scrollbar { width: 5px; height: 5px; }
         ::-webkit-scrollbar-track { background: var(--bg-main); }
         ::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 3px; }
+
+        /* Workspace refinements: compact header, flexible scan workspace and floating feedback */
+        #bulk-left-queue { height: 500px; max-height: none !important; min-height: 0; resize: both; overflow: hidden; min-width: 220px; }
+        #deck-stage-box { min-width: 260px; min-height: 400px; resize: both; }
+        #deck-pills { flex: 1 1 0 !important; min-height: 0 !important; min-width: 0 !important; overflow: auto !important; overscroll-behavior: contain; cursor: grab; scroll-behavior: auto; }
+        #deck-pills.is-dragging { cursor: grabbing; user-select: none; }
+        #deck-pills .queue-type-column { min-width: 155px; flex: 1 0 155px; }
+        #deck-pills table { width: 100%; border-collapse: collapse; }
+        #deck-pills td { padding: 3px 5px; border-bottom: 1px solid var(--border-color); }
+        #deck-pills .queue-id-button { width:100%; text-align:left; font: 11px ui-monospace,monospace; }
+        /* Queue scroll fix: keep the queue viewport constrained so native wheel scrolling works. */
+        #bulk-split-wrapper, #bulk-left-queue { min-height: 0 !important; }
+        #bulk-left-queue { display: flex !important; flex-direction: column !important; }
+        #deck-pills { height: 0; max-height: 100%; -webkit-overflow-scrolling: touch; }
+        #deck-pills > * { flex-shrink: 0; }
+        #queue-drag-hint { font-size:9px; opacity:.65; padding:3px 8px; }
+        body.scanning-mode header, body.scanning-mode #feedback-section, body.scanning-mode footer { display:none !important; }
+        body.scanning-mode #view-carrier, body.scanning-mode #view-trailer, body.scanning-mode #view-a4note, body.scanning-mode #view-todo { display:none !important; }
+        body.scanning-mode main { padding-top:8px !important; }
+        body.scanning-mode #view-bulk { display:block !important; }
+        #scan-navigation-controls { width:min(720px,100%); display:grid; grid-template-columns:1fr 1.6fr 1fr; gap:10px; margin:16px auto 0; }
+        #scan-navigation-controls button { min-height:54px; font-size:14px; font-weight:800; }
+        #app-utility-menu { position:relative; }
+        #app-utility-menu > summary { list-style:none; cursor:pointer; display:flex; align-items:center; justify-content:center; width:38px; height:36px; border:1px solid var(--border-color); border-radius:9px; }
+        #app-utility-menu > summary::-webkit-details-marker { display:none; }
+        #app-utility-menu[open] .utility-menu-content { position:absolute; right:0; top:42px; z-index:80; min-width:300px; max-width:min(92vw,520px); padding:10px; border:1px solid var(--border-color); border-radius:12px; box-shadow:0 18px 45px #0005; background:var(--bg-card); display:flex; flex-wrap:wrap; gap:7px; }
+        #feedback-launcher { position:fixed; right:18px; bottom:18px; z-index:90; border-radius:999px; padding:11px 15px; background:#059669; color:white; font-size:12px; font-weight:800; box-shadow:0 8px 24px #0005; }
+        #feedback-floating-panel { position:fixed; right:18px; bottom:72px; width:min(760px,calc(100vw - 28px)); max-height:min(78vh,760px); overflow:auto; z-index:89; border:1px solid var(--border-color); border-radius:14px; box-shadow:0 20px 60px #0008; background:var(--bg-card); padding:12px; }
+        #feedback-floating-panel.feedback-maximized { inset:3vh 3vw; width:auto; max-height:94vh; }
+        #feedback-floating-panel #feedback-section { padding:0; border:0; }
+        #feedback-floating-panel .feedback-window-bar { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:4px 4px 10px; }
+        #feedback-floating-panel .feedback-window-bar button { border:1px solid var(--border-color); border-radius:7px; padding:4px 9px; font-size:11px; }
+        @media(max-width:760px){ #scan-navigation-controls{grid-template-columns:1fr 1.4fr 1fr;} #scan-navigation-controls button{padding:8px 4px;font-size:11px;} #bulk-left-queue{width:100% !important;} }
+
     </style>
 </head>
 <body class="min-h-screen flex flex-col font-sans antialiased selection:bg-emerald-500/20 selection:text-emerald-500">
@@ -749,6 +783,7 @@ FF-DPD02, SKU-505, 40, DOCK-A</textarea>
                                         <input type="checkbox" id="chk-queue-autosort" checked onchange="loadBulkDeck(true); saveBulkSettingsToCloud()" class="accent-emerald-500">
                                         <span>Auto-Sort</span>
                                     </label>
+                                    <label class="flex items-center gap-1 px-1.5 py-0.5 rounded theme-input border text-[10px] cursor-pointer" title="Show or ignore detected missing serial gaps"><input type="checkbox" id="chk-autofill-gaps" class="accent-indigo-500"><span>Offer gap fill</span></label>
                                     <select id="queue-sort-rule" onchange="loadBulkDeck(true); saveBulkSettingsToCloud()" class="theme-input border rounded px-1 py-0.5 text-[10px] outline-none" title="Sort Order & Grouping Rule">
                                         <option value="nat-asc" selected>A→Z / 01→99</option>
                                         <option value="nat-desc">Z→A / 99→01</option>
@@ -757,7 +792,7 @@ FF-DPD02, SKU-505, 40, DOCK-A</textarea>
                                     </select>
                                     <button onclick="removeDuplicateQueueIds()" id="btn-remove-dups" class="hidden px-2 py-0.5 rounded bg-rose-600 text-white text-[10px] font-bold hover:bg-rose-500">Remove Duplicates</button>
                                     <button onclick="undoQueueChange()" id="btn-queue-undo" class="hidden px-2 py-0.5 rounded bg-amber-500/20 border border-amber-500/40 text-amber-400 text-[10px] font-bold hover:bg-amber-500 hover:text-black">Undo</button>
-                                    <button onclick="copyAllQueueIds()" class="px-2 py-0.5 rounded bg-emerald-600 text-white text-[10px] font-semibold hover:bg-emerald-500">Copy</button>
+                                    <select id="queue-copy-mode" class="theme-input border rounded px-1 py-0.5 text-[10px]" title="Choose what to copy"><option value="all">Copy all columns</option><option value="current">Copy current type</option></select><button onclick="copyQueueSelection()" class="px-2 py-0.5 rounded bg-emerald-600 text-white text-[10px] font-semibold hover:bg-emerald-500">Copy</button>
                                 </div>
                             </div>
 
@@ -944,7 +979,7 @@ FF-DPD02, SKU-505, 40, DOCK-A</textarea>
                             <span class="font-bold flex items-center gap-1.5">
                                 <i data-lucide="sparkles" class="w-3.5 h-3.5 text-emerald-500"></i> Smart Same-Day Check (Sorted by Type)
                             </span>
-                            <button onclick="resetCarrierDayHistory()" class="text-[10px] text-rose-400 hover:underline">Reset All Today</button>
+                            <div class="flex items-center gap-2"><button onclick="copySmartSameDayCheck()" class="text-[10px] text-emerald-400 hover:underline">Copy list</button><button onclick="resetCarrierDayHistory()" class="text-[10px] text-rose-400 hover:underline">Reset All Today</button></div>
                         </div>
                         <div id="cl-smart-usage-list" class="space-y-1.5 text-xs font-mono max-h-36 overflow-y-auto"></div>
                     </div>
@@ -1048,15 +1083,15 @@ FF-DPD02, SKU-505, 40, DOCK-A</textarea>
                             <label class="flex items-center gap-1 theme-input border rounded px-1.5 py-0.5" title="Print Margin (0 = OFF)">
                                 <input type="checkbox" id="cl-margin-enabled" checked onchange="renderSelectedCarrierMockup()" class="accent-emerald-500">
                                 <span>Margin:</span>
-                                <input type="number" id="cl-print-margin-mm" value="4" min="0" max="20" class="w-8 bg-transparent font-bold text-center outline-none">
+                                <input type="number" id="cl-print-margin-mm" value="1" min="0" max="20" class="w-8 bg-transparent font-bold text-center outline-none">
                                 <span>mm</span>
                             </label>
                             <label class="flex items-center gap-1 theme-input border rounded px-1.5 py-0.5" title="Border Thickness (0px = OFF)">
                                 <span>Border:</span>
                                 <select id="cl-border-width" onchange="renderSelectedCarrierMockup()" class="bg-transparent font-bold outline-none">
                                     <option value="0">OFF (0px)</option>
-                                    <option value="1">1px</option>
-                                    <option value="2" selected>2px</option>
+                                    <option value="1" selected>1px</option>
+                                    <option value="2">2px</option>
                                     <option value="4">4px</option>
                                 </select>
                             </label>
@@ -2456,7 +2491,9 @@ FF-DPD02, SKU-505, 40, DOCK-A</textarea>
                     return `<div style="display:grid;grid-template-columns:repeat(${cols},1fr);gap:3mm;page-break-after:always;">${cellsHtml}</div>`;
                 }).join('');
 
-                safeOpenPrintWindow(`<!DOCTYPE html><html><head><style>@page{size:A4 portrait;margin:8mm;}body{margin:0;font-family:monospace;}</style></head><body>${pagesHtml}<script>window.onload=function(){setTimeout(function(){window.print();},180);};<\/script></body></html>`);
+                safeOpenPrintWindow(`<!DOCTYPE html><html><head><style>@page{size:A4 portrait;margin:8mm;}body{margin:0;font-family:monospace;}</style></head><body>${pagesHtml}<script>window.onload=function(){setTimeout(function(){window.print();},180);};<\/script>
+
+</body></html>`);
             } catch (e) {
                 showToast("A4 print handled safely.");
             }
@@ -2696,7 +2733,7 @@ FF-DPD02, SKU-505, 40, DOCK-A</textarea>
             const barH = parseInt(document.getElementById('cl-bar-height-custom')?.value) || 11;
             const showPen = document.getElementById('cl-show-penspace')?.checked ?? true;
             const serBg = document.getElementById('cl-serial-bg-color')?.value || '#18181b';
-            const bWidth = document.getElementById('cl-border-width')?.value || '2';
+            const bWidth = document.getElementById('cl-border-width')?.value || '1';
             const sizeCls = serSize === 'xl' ? 'px-3.5 py-1 text-white text-3xl font-black rounded' : (serSize === 'md' ? 'px-2.5 py-0.5 text-white text-lg font-black rounded' : 'px-3 py-1 text-white text-2xl font-black rounded');
             const badgeStyle = `background-color:${serBg};`;
 
@@ -2742,16 +2779,16 @@ FF-DPD02, SKU-505, 40, DOCK-A</textarea>
             try { bwipjs.toCanvas(document.getElementById('cl-preview-canvas'), { bcid: 'code128', text: item.fullCode, scale: isLand ? 3 : 2, height: barH, includetext: true, textxalign: 'center', textsize: 11, backgroundcolor: 'ffffff' }); } catch (e) {}
         }
 
-        function getCarrierDefaultsFromUi() { return { serialSize: document.getElementById('cl-serial-size')?.value || 'lg', barHeight: document.getElementById('cl-bar-height-custom')?.value || '11', showPenSpace: document.getElementById('cl-show-penspace')?.checked ?? true, serialBg: document.getElementById('cl-serial-bg-color')?.value || '#18181b', marginEnabled: document.getElementById('cl-margin-enabled')?.checked ?? true, marginMm: document.getElementById('cl-print-margin-mm')?.value || '4', borderWidth: document.getElementById('cl-border-width')?.value || '2' }; }
+        function getCarrierDefaultsFromUi() { return { serialSize: document.getElementById('cl-serial-size')?.value || 'lg', barHeight: document.getElementById('cl-bar-height-custom')?.value || '11', showPenSpace: document.getElementById('cl-show-penspace')?.checked ?? true, serialBg: document.getElementById('cl-serial-bg-color')?.value || '#18181b', marginEnabled: document.getElementById('cl-margin-enabled')?.checked ?? true, marginMm: document.getElementById('cl-print-margin-mm')?.value || '1', borderWidth: document.getElementById('cl-border-width')?.value || '1' }; }
         function applyCarrierDefaults(d) { if (!d) return; const set=(id,v)=>{const el=document.getElementById(id); if(el && v!==undefined) { if(el.type==='checkbox') el.checked=!!v; else el.value=String(v); }}; set('cl-serial-size',d.serialSize); set('cl-bar-height-custom',d.barHeight); set('cl-show-penspace',d.showPenSpace); set('cl-serial-bg-color',d.serialBg); set('cl-margin-enabled',d.marginEnabled); set('cl-print-margin-mm',d.marginMm); set('cl-border-width',d.borderWidth); renderSelectedCarrierMockup(); }
         function saveCarrierDefaults() { safeLocalCacheWrite('wmsCarrierPrintDefaultsV1', getCarrierDefaultsFromUi()); showToast('Carrier label defaults saved on this device.'); }
-        function resetCarrierDefaults() { const d={serialSize:'lg',barHeight:'11',showPenSpace:true,serialBg:'#18181b',marginEnabled:true,marginMm:'4',borderWidth:'2'}; safeLocalCacheWrite('wmsCarrierPrintDefaultsV1',d); applyCarrierDefaults(d); showToast('Carrier label defaults restored.'); }
+        function resetCarrierDefaults() { const d={serialSize:'lg',barHeight:'11',showPenSpace:true,serialBg:'#18181b',marginEnabled:true,marginMm:'1',borderWidth:'1'}; safeLocalCacheWrite('wmsCarrierPrintDefaultsV1',d); applyCarrierDefaults(d); showToast('Carrier label defaults restored.'); }
         function applySavedCarrierDefaults() { const d=readStoredJson('wmsCarrierPrintDefaultsV1',null); if(d) applyCarrierDefaults(d); }
 
         function showCarrierPrintLayoutPreview() {
-            const marginMm = parseInt(document.getElementById('cl-print-margin-mm')?.value) || 4;
+            const marginMm = parseInt(document.getElementById('cl-print-margin-mm')?.value) || 1;
             const serBg = document.getElementById('cl-serial-bg-color')?.value || '#18181b';
-            const bWidth = document.getElementById('cl-border-width')?.value || '2';
+            const bWidth = document.getElementById('cl-border-width')?.value || '1';
             showToast(`Print Layout: ${carrierOrientation.toUpperCase()} • Margin ${marginMm}mm • Border ${bWidth}px • Serial BG ${serBg}`);
             setCarrierViewMode('grid');
         }
@@ -2791,7 +2828,7 @@ FF-DPD02, SKU-505, 40, DOCK-A</textarea>
             const isLand = carrierOrientation === 'landscape', pageW = isLand ? '150mm' : '100mm', pageH = isLand ? '100mm' : '150mm', off = document.getElementById('offscreen-canvas'), rendered = [];
             const marginOn = document.getElementById('cl-margin-enabled')?.checked ?? true;
             const marginMm = marginOn ? (parseInt(document.getElementById('cl-print-margin-mm')?.value) || 0) : 0;
-            const bWidth = parseInt(document.getElementById('cl-border-width')?.value ?? '2');
+            const bWidth = parseInt(document.getElementById('cl-border-width')?.value ?? '1');
             const borderCss = bWidth > 0 ? `${bWidth}px solid #000` : 'none';
             const serBg = document.getElementById('cl-serial-bg-color')?.value || '#18181b';
             const showPen = document.getElementById('cl-show-penspace')?.checked ?? true;
@@ -2802,7 +2839,9 @@ FF-DPD02, SKU-505, 40, DOCK-A</textarea>
                 ? `<div style="width:150mm;height:100mm;padding:${marginMm}mm;box-sizing:border-box;page-break-after:always;display:flex;font-family:monospace;"><div style="border:${borderCss};flex:1;padding:3mm 4mm;display:flex;flex-direction:column;justify-content:space-between;"><div style="border-bottom:2px solid #000;padding-bottom:2mm;display:flex;justify-content:space-between;align-items:center;font-size:24pt;font-weight:900;"><span>${escapeHtml(r.client)} — ${escapeHtml(r.carrier)}</span><span style="font-size:13pt;">${escapeHtml(r.humanDate)} <b style="background:${serBg};color:#fff;padding:1mm 3.5mm;font-size:22pt;margin-left:2mm;border-radius:4px;">#${r.serialPadded}</b></span></div><div style="margin:auto;padding:2mm 6mm;text-align:center;"><img src="${r.dataUrl}" style="max-width:100%;"/></div>${showPen ? `<div style="border-top:2px solid #000;padding-top:3mm;display:grid;grid-template-columns:1fr 1fr;font-size:11pt;font-weight:900;"><div style="border-right:2px solid #000;padding-right:4mm;height:12mm;display:flex;align-items:flex-end;">TIME: <div style="border-bottom:1.5px solid #000;flex:1;margin-left:2mm;"></div></div><div style="padding-left:4mm;height:12mm;display:flex;align-items:flex-end;">SIGN: <div style="border-bottom:1.5px solid #000;flex:1;margin-left:2mm;"></div></div></div>` : ''}</div></div>`
                 : `<div style="width:100mm;height:150mm;padding:${marginMm}mm;box-sizing:border-box;page-break-after:always;display:flex;font-family:monospace;"><div style="border:${borderCss};flex:1;padding:4mm;display:flex;flex-direction:column;justify-content:space-between;text-align:center;"><div style="border-bottom:2px solid #000;padding-bottom:3mm;"><div style="font-size:30pt;font-weight:900;">${escapeHtml(r.client)} — ${escapeHtml(r.carrier)}</div><div style="font-size:14pt;font-weight:bold;margin-top:2mm;">${escapeHtml(r.humanDate)} <span style="background:${serBg};color:#fff;padding:1mm 4mm;font-size:22pt;font-weight:900;margin-left:2mm;border-radius:4px;">#${r.serialPadded}</span></div></div><div style="margin:auto;padding:2mm 4mm;"><img src="${r.dataUrl}" style="max-width:100%;"/></div>${showPen ? `<div style="border-top:2px solid #000;padding-top:3mm;text-align:left;font-size:11pt;font-weight:900;"><div style="height:12mm;display:flex;align-items:flex-end;margin-bottom:3mm;">TIME: <div style="border-bottom:1.5px solid #000;flex:1;margin-left:2mm;"></div></div><div style="height:12mm;display:flex;align-items:flex-end;">SIGN: <div style="border-bottom:1.5px solid #000;flex:1;margin-left:2mm;"></div></div></div>` : ''}</div></div>`
             ).join('');
-            safeOpenPrintWindow(`<!DOCTYPE html><html><head><style>@page{size:${pageW} ${pageH};margin:0;}body{margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact;}</style></head><body>${html}<script>window.onload=function(){setTimeout(function(){window.print();},150);};<\/script></body></html>`);
+            safeOpenPrintWindow(`<!DOCTYPE html><html><head><style>@page{size:${pageW} ${pageH};margin:0;}body{margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact;}</style></head><body>${html}<script>window.onload=function(){setTimeout(function(){window.print();},150);};<\/script>
+
+</body></html>`);
         }
 
         // ==========================================
@@ -2879,7 +2918,9 @@ FF-DPD02, SKU-505, 40, DOCK-A</textarea>
                 const url = off.toDataURL('image/png');
                 return `<div style="width:150mm;height:100mm;padding:5mm;box-sizing:border-box;page-break-after:always;display:flex;flex-direction:column;justify-content:space-between;align-items:center;font-family:monospace;text-align:center;"><div style="font-size:13pt;font-weight:900;">${escapeHtml(trl)} • MASTER SCAN (${idx + 1}/${currentTrailerIdChunks.length}) • ${chunk.length} IDs</div><img src="${url}" style="width:52mm;height:52mm;margin:auto;"/><div style="font-size:7pt;max-height:14mm;overflow:hidden;word-break:break-all;">${escapeHtml(chunk.join(', '))}</div></div>`;
             }).join('');
-            win.document.write(`<html><head><style>@page{size:150mm 100mm;margin:0;}body{margin:0;}</style></head><body>${pagesHtml}<script>window.onload=function(){window.print();window.close();}<\/script></body></html>`);
+            win.document.write(`<html><head><style>@page{size:150mm 100mm;margin:0;}body{margin:0;}</style></head><body>${pagesHtml}<script>window.onload=function(){window.print();window.close();}<\/script>
+
+</body></html>`);
             win.document.close();
         }
 
@@ -2961,7 +3002,9 @@ FF-DPD02, SKU-505, 40, DOCK-A</textarea>
             const win = window.open('', '_blank');
             if (!win) return showToast('Allow pop-ups to print the trailer scan register.');
             const rowsHtml = trailerScannedList.map((i, idx) => `<tr><td style="border:1px solid #000;padding:4px;">${trailerScannedList.length - idx}</td><td style="border:1px solid #000;padding:4px;font-weight:bold;">${escapeHtml(i.code)}</td><td style="border:1px solid #000;padding:4px;">${escapeHtml(i.prefix)}</td><td style="border:1px solid #000;padding:4px;">${escapeHtml(i.trailerId || trl)} / ${escapeHtml(i.seal || seal)}${i.carrier ? ` • ${escapeHtml(i.carrier)}` : ''}</td><td style="border:1px solid #000;padding:4px;">${escapeHtml(i.time || '')}</td></tr>`).join('');
-            win.document.write(`<html><head><title>Trailer Scan Register - ${escapeHtml(trl)}</title><style>body{font-family:monospace;padding:15mm;}table{width:100%;border-collapse:collapse;margin-top:10mm;font-size:10pt;}</style></head><body><h1>OUTBOUND TRAILER SCAN REGISTER</h1><p><b>ACTIVE TRAILER:</b> ${escapeHtml(trl)} | <b>DOCK:</b> ${escapeHtml(bay)} | <b>SEAL:</b> ${escapeHtml(seal)} | <b>CARRIER:</b> ${escapeHtml(carrier)} | <b>LOCAL SCANS:</b> ${trailerScannedList.length}</p><table><thead><tr><th style="border:1px solid #000;padding:5px;text-align:left;">#</th><th style="border:1px solid #000;padding:5px;text-align:left;">LABEL ID</th><th style="border:1px solid #000;padding:5px;text-align:left;">TYPE</th><th style="border:1px solid #000;padding:5px;text-align:left;">TRAILER / SEAL</th><th style="border:1px solid #000;padding:5px;text-align:left;">TIME</th></tr></thead><tbody>${rowsHtml}</tbody></table><div style="margin-top:15mm;display:flex;justify-content:space-between;font-weight:bold;"><span>LOADER SIGN: ___________________</span><span>DRIVER SIGN: ___________________</span></div><script>window.onload=function(){window.print();window.close();}<\/script></body></html>`);
+            win.document.write(`<html><head><title>Trailer Scan Register - ${escapeHtml(trl)}</title><style>body{font-family:monospace;padding:15mm;}table{width:100%;border-collapse:collapse;margin-top:10mm;font-size:10pt;}</style></head><body><h1>OUTBOUND TRAILER SCAN REGISTER</h1><p><b>ACTIVE TRAILER:</b> ${escapeHtml(trl)} | <b>DOCK:</b> ${escapeHtml(bay)} | <b>SEAL:</b> ${escapeHtml(seal)} | <b>CARRIER:</b> ${escapeHtml(carrier)} | <b>LOCAL SCANS:</b> ${trailerScannedList.length}</p><table><thead><tr><th style="border:1px solid #000;padding:5px;text-align:left;">#</th><th style="border:1px solid #000;padding:5px;text-align:left;">LABEL ID</th><th style="border:1px solid #000;padding:5px;text-align:left;">TYPE</th><th style="border:1px solid #000;padding:5px;text-align:left;">TRAILER / SEAL</th><th style="border:1px solid #000;padding:5px;text-align:left;">TIME</th></tr></thead><tbody>${rowsHtml}</tbody></table><div style="margin-top:15mm;display:flex;justify-content:space-between;font-weight:bold;"><span>LOADER SIGN: ___________________</span><span>DRIVER SIGN: ___________________</span></div><script>window.onload=function(){window.print();window.close();}<\/script>
+
+</body></html>`);
             win.document.close();
         }
 
@@ -3406,7 +3449,9 @@ FF-DPD02, SKU-505, 40, DOCK-A</textarea>
             if (bWidth === '0px') clone.style.border = 'none';
             clone.style.width = a4Orientation === 'landscape' ? `${297 - marginMm * 2}mm` : `${210 - marginMm * 2}mm`;
             clone.style.height = a4Orientation === 'landscape' ? `${210 - marginMm * 2}mm` : `${297 - marginMm * 2}mm`;
-            safeOpenPrintWindow(`<!DOCTYPE html><html><head><script src="https://cdn.tailwindcss.com"><\/script><style>@page{size:A4 ${a4Orientation};margin:${marginMm}mm;}body{margin:0;-webkit-print-color-adjust:exact;}</style></head><body>${clone.outerHTML}<script>window.onload=function(){setTimeout(function(){window.print();},250);};<\/script></body></html>`);
+            safeOpenPrintWindow(`<!DOCTYPE html><html><head><script src="https://cdn.tailwindcss.com"><\/script><style>@page{size:A4 ${a4Orientation};margin:${marginMm}mm;}body{margin:0;-webkit-print-color-adjust:exact;}</style></head><body>${clone.outerHTML}<script>window.onload=function(){setTimeout(function(){window.print();},250);};<\/script>
+
+</body></html>`);
         }
 
         // ==========================================
@@ -5535,7 +5580,9 @@ FF-DPD02, SKU-505, 40, DOCK-A</textarea>
             const sym = document.getElementById('batch-type').value, off = document.getElementById('offscreen-canvas'), ren = [];
             recs.forEach(r => { bwipjs.toCanvas(off, { bcid: sym, text: r.id, scale: 3, height: 18, includetext: true, textxalign: 'center', backgroundcolor: 'ffffff' }); ren.push({ ...r, dataUrl: off.toDataURL('image/png') }); });
             const win = window.open('', '_blank');
-            win.document.write(`<html><head><style>@page{size:150mm 100mm;margin:0;}body{margin:0;}</style></head><body>${ren.map(r => `<div style="width:150mm;height:100mm;padding:5mm;box-sizing:border-box;page-break-after:always;display:flex;justify-content:center;align-items:center;font-family:monospace;"><div style="border:2px solid #000;padding:12px;width:100%;height:100%;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;text-align:center;"><div>${escapeHtml(r.cols.slice(1).filter(Boolean).join(' | '))}</div><img src="${r.dataUrl}" style="max-width:100%;margin:auto;"/><div style="font-weight:bold;">${escapeHtml(r.id)}</div></div></div>`).join('')}<script>window.onload=function(){window.print();window.close();}<\/script></body></html>`);
+            win.document.write(`<html><head><style>@page{size:150mm 100mm;margin:0;}body{margin:0;}</style></head><body>${ren.map(r => `<div style="width:150mm;height:100mm;padding:5mm;box-sizing:border-box;page-break-after:always;display:flex;justify-content:center;align-items:center;font-family:monospace;"><div style="border:2px solid #000;padding:12px;width:100%;height:100%;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;text-align:center;"><div>${escapeHtml(r.cols.slice(1).filter(Boolean).join(' | '))}</div><img src="${r.dataUrl}" style="max-width:100%;margin:auto;"/><div style="font-weight:bold;">${escapeHtml(r.id)}</div></div></div>`).join('')}<script>window.onload=function(){window.print();window.close();}<\/script>
+
+</body></html>`);
             win.document.close();
         }
         async function importSpreadsheet(e, id) {
@@ -5904,5 +5951,136 @@ FF-DPD02, SKU-505, 40, DOCK-A</textarea>
             }).catch(() => {});
         }
     </script>
+
+
+
+
+
+
+
+
+
+<script>
+/* UX enhancements for queue handling, scanning focus, compact navigation and feedback window. */
+(function(){
+  const $ = (id)=>document.getElementById(id);
+  const stored = (key, fallback)=>{ try { const v=localStorage.getItem(key); return v===null?fallback:JSON.parse(v); } catch(e){ return fallback; } };
+  const save = (key,value)=>{ try{localStorage.setItem(key,JSON.stringify(value));}catch(e){} };
+  function enhanceHeader(){
+    const header=document.querySelector('body > header'); if(!header) return;
+    const brand=header.querySelector('.px-4.sm\\:px-6.py-2');
+    const nav=header.querySelector('nav');
+    const row2=nav?.parentElement;
+    const utility=header.querySelector('.flex.flex-wrap.items-center.gap-1\\.5');
+    if(brand && nav && row2 && !document.getElementById('app-utility-menu')){
+      nav.classList.add('ml-3','shrink-0'); nav.classList.remove('flex-wrap');
+      brand.classList.add('flex-wrap','justify-start'); brand.appendChild(nav); row2.remove();
+    }
+    if(utility && !document.getElementById('app-utility-menu')){
+      const details=document.createElement('details'); details.id='app-utility-menu';
+      details.innerHTML='<summary aria-label="More options" title="More options"><span style="font-size:22px;line-height:1">⋮</span></summary><div class="utility-menu-content"></div>';
+      details.querySelector('.utility-menu-content').appendChild(utility);
+      brand?.appendChild(details);
+    }
+  }
+  function enhanceScanControls(){
+    const stage=$('deck-stage-box'); if(!stage || $('scan-navigation-controls')) return;
+    const old=$('bulk-stage-column')?.querySelector('.px-4.py-3.border-t.theme-border.theme-elevated.grid.grid-cols-3');
+    if(!old) return;
+    const controls=document.createElement('div'); controls.id='scan-navigation-controls';
+    [...old.querySelectorAll('button')].forEach((b)=>controls.appendChild(b));
+    old.remove(); stage.appendChild(controls);
+  }
+  function enhanceFeedback(){
+    const section=$('feedback-section'); if(!section || $('feedback-floating-panel')) return;
+    const panel=document.createElement('div'); panel.id='feedback-floating-panel'; panel.classList.add('hidden');
+    panel.innerHTML='<div class="feedback-window-bar"><strong style="font-size:12px">Feedback & Feature Requests</strong><div style="display:flex;gap:6px"><button type="button" id="feedback-maximize">Maximise</button><button type="button" id="feedback-close">Close ✕</button></div></div>';
+    document.body.appendChild(panel); panel.appendChild(section);
+    const launch=document.createElement('button'); launch.id='feedback-launcher'; launch.type='button'; launch.textContent='Feedback'; document.body.appendChild(launch);
+    launch.onclick=()=>panel.classList.toggle('hidden'); $('feedback-close').onclick=()=>panel.classList.add('hidden');
+    $('feedback-maximize').onclick=()=>{panel.classList.toggle('feedback-maximized'); $('feedback-maximize').textContent=panel.classList.contains('feedback-maximized')?'Restore':'Maximise';};
+  }
+  function copyQueueSelection(){
+    if(!Array.isArray(bulkRecords)||!bulkRecords.length) return;
+    const mode=$('queue-copy-mode')?.value||'all';
+    if(mode==='current'){
+      const cur=bulkRecords[currentDeckIndex||0];
+      const type=extractGroupPrefix?extractGroupPrefix(cur?.id||''):'';
+      const rows=bulkRecords.filter(r=>(extractGroupPrefix?extractGroupPrefix(r.id):'')===type);
+      window.copyTextValue(rows.map(r=>r.cols.join('\t')).join('\n')); return;
+    }
+    const headers=Array.isArray(bulkColumnHeaders)?bulkColumnHeaders:[];
+    const rows=bulkRecords.map(r=>r.cols.join('\t'));
+    window.copyTextValue([headers.length?headers.join('\t'):null,...rows].filter(Boolean).join('\n'));
+  }
+  function renderQueueAsTypeColumns(){
+    const container=$('deck-pills'); if(!container || !Array.isArray(bulkRecords)) return;
+    const query=($('queue-search-input')?.value||'').trim().toUpperCase();
+    const groups=new Map();
+    bulkRecords.forEach((rec,idx)=>{
+      if(query && !(rec.id||'').toUpperCase().includes(query)) return;
+      const type=extractGroupPrefix?extractGroupPrefix(rec.id):'ITEMS';
+      if(!groups.has(type)) groups.set(type,[]); groups.get(type).push({rec,idx});
+    });
+    container.innerHTML='';
+    for(const [type,items] of groups){
+      const col=document.createElement('section'); col.className='queue-type-column border theme-border rounded-lg theme-input p-1.5 shrink-0';
+      const head=document.createElement('div'); head.className='flex justify-between items-center gap-1 border-b theme-border pb-1 mb-1 text-[10px] font-mono font-bold';
+      const label=document.createElement('span'); label.className='text-emerald-500 truncate'; label.textContent=`${type} (${items.length})`;
+      const copy=document.createElement('button'); copy.className='px-1.5 py-0.5 rounded theme-elevated border'; copy.textContent='Copy'; copy.onclick=()=>window.copyTextValue(items.map(x=>x.rec.cols.join('\t')).join('\n'));
+      head.append(label,copy); col.appendChild(head);
+      const table=document.createElement('table'); const body=document.createElement('tbody');
+      items.forEach(({rec,idx})=>{
+        const tr=document.createElement('tr'); const td=document.createElement('td');
+        const b=document.createElement('button'); b.className='queue-id-button rounded px-1 py-1 '+(idx===currentDeckIndex?'bg-emerald-600 text-white font-bold':scannedSet?.has(idx)?'text-emerald-500':'theme-text-muted hover:theme-elevated');
+        b.textContent=(rec.id||'')+(scannedSet?.has(idx)?' ✓':''); b.dataset.queueIndex=String(idx);
+        b.onclick=()=>{currentDeckIndex=idx;window.renderCurrentDeckSlide();}; td.appendChild(b); tr.appendChild(td); body.appendChild(tr);
+      });
+      table.appendChild(body); col.appendChild(table); container.appendChild(col);
+    }
+    const active=container.querySelector(`[data-queue-index="${currentDeckIndex||0}"]`);
+    if(active && !container.dataset.userDragging) active.scrollIntoView({block:'nearest',inline:'nearest',behavior:'smooth'});
+  }
+  function setupQueueDrag(){
+    const el=$('deck-pills'); if(!el || el.dataset.dragReady) return; el.dataset.dragReady='1';
+    let down=false,startX=0,scroll=0,moved=false;
+    el.addEventListener('pointerdown',e=>{ down=true;moved=false;startX=e.clientX;scroll=el.scrollLeft; });
+    el.addEventListener('pointermove',e=>{if(!down)return;const dx=e.clientX-startX;if(Math.abs(dx)>4){moved=true;el.classList.add('is-dragging');el.dataset.userDragging='1';el.scrollLeft=scroll-dx;}});
+    const stop=()=>{down=false;el.classList.remove('is-dragging');if(moved){el.dataset.suppressClick='1';setTimeout(()=>{delete el.dataset.suppressClick;delete el.dataset.userDragging;},350);}else delete el.dataset.userDragging;};
+    el.addEventListener('click',e=>{if(el.dataset.suppressClick){e.preventDefault();e.stopImmediatePropagation();delete el.dataset.suppressClick;}},true);
+    el.addEventListener('pointerup',stop);el.addEventListener('pointercancel',stop);
+    el.addEventListener('wheel',e=>{if(e.shiftKey && Math.abs(e.deltaY)>Math.abs(e.deltaX)){el.scrollLeft+=e.deltaY;e.preventDefault();}},{passive:false});
+  }
+  function setGapFillPreference(){
+    const cb=$('chk-autofill-gaps'); if(!cb)return;
+    cb.checked=stored('wmsOfferAutoFillGapsV1',false);
+    if(!cb.dataset.bound){cb.dataset.bound='1';cb.addEventListener('change',()=>{save('wmsOfferAutoFillGapsV1',cb.checked); if(typeof window.runQueueDiagnostics==='function')window.runQueueDiagnostics();});}
+    const wrap=$('btn-autofill-gaps-wrap'); if(wrap && !cb.checked) wrap.classList.add('hidden'); if(cb.checked && typeof window.runQueueDiagnostics==='function') window.runQueueDiagnostics();
+  }
+  function copySmartSameDayCheck(){const el=$('cl-smart-usage-list');if(!el)return;const txt=el.innerText.trim();if(!txt)return window.showToast?.('No same-day check entries to copy.');window.copyTextValue(txt);}
+  function activateScanningMode(){
+    const orig=window.toggleScanningMode;
+    if(typeof orig==='function'&&!orig.__scanEnhanced){
+      const wrapped=function(){orig();document.body.classList.toggle('scanning-mode',!!$('bulk-feeder-column')?.classList.contains('hidden'));};
+      wrapped.__scanEnhanced=true;window.toggleScanningMode=wrapped;
+    }
+  }
+  function moveNavigationAndSetFocus(){
+    enhanceHeader();enhanceScanControls();enhanceFeedback();setupQueueDrag();setGapFillPreference();activateScanningMode();
+    if($('bulk-resizer')) $('bulk-resizer').title='Drag to resize queue and barcode areas. Queue and barcode panes can also be resized from their lower-right corners.';
+  }
+  window.copyQueueSelection=copyQueueSelection;
+  window.copySmartSameDayCheck=copySmartSameDayCheck;
+  window.renderGroupedQueueColumns=renderQueueAsTypeColumns;
+  window.runQueueDiagnostics=(function(old){return function(){if(typeof old==='function')old();const disabled=!$('chk-autofill-gaps')?.checked;const w=$('btn-autofill-gaps-wrap');if(w && disabled) w.classList.add('hidden');if(disabled){const bar=$('queue-diagnostics-bar');if(bar){[...bar.children].forEach(node=>{if(/Missing Gaps/i.test(node.textContent))node.remove();});if(!bar.children.length)bar.classList.add('hidden');}}};})(window.runQueueDiagnostics);
+  const priorCarrierDefaults=window.applySavedCarrierDefaults;
+  window.applySavedCarrierDefaults=function(){const d=readStoredJson('wmsCarrierPrintDefaultsV1',null);if(d && String(d.marginMm)==='4' && String(d.borderWidth)==='2'){d.marginMm='1';d.borderWidth='1';safeLocalCacheWrite('wmsCarrierPrintDefaultsV1',d);}if(typeof priorCarrierDefaults==='function')priorCarrierDefaults();};
+  window.markAndNextDeck=(function(old){return function(){if(!bulkRecords?.length)return;scannedSet?.add(currentDeckIndex);let next=bulkRecords.findIndex((_,i)=>i>currentDeckIndex&&!scannedSet.has(i));if(next<0)next=bulkRecords.findIndex((_,i)=>!scannedSet.has(i));if(next>=0)currentDeckIndex=next;else currentDeckIndex=Math.min(currentDeckIndex,bulkRecords.length-1);window.playTone?.('success');window.renderCurrentDeckSlide();};})(window.markAndNextDeck);
+  document.addEventListener('DOMContentLoaded',()=>{moveNavigationAndSetFocus();setTimeout(moveNavigationAndSetFocus,700);});
+  window.addEventListener('load',()=>{moveNavigationAndSetFocus();});
+  const style=document.createElement('style');style.textContent='body.scanning-mode #feedback-launcher{display:none!important;}';document.head.appendChild(style);
+})();
+</script>
+
 </body>
 </html>

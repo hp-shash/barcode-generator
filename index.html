@@ -509,6 +509,124 @@
   }
 </style>
 
+
+<style id="workspace-liquid-glass-and-layout">
+  /* Global, consistent scrollbars across every tab and overflow panel. */
+  :where([class*="overflow-auto"],[class*="overflow-x-auto"],[class*="overflow-y-auto"],textarea,#deck-pills,#a4-stage-viewport) {
+    scrollbar-width:thin;
+    scrollbar-color:#64748b transparent;
+    scrollbar-gutter:stable;
+  }
+  :where([class*="overflow-auto"],[class*="overflow-x-auto"],[class*="overflow-y-auto"],textarea,#deck-pills,#a4-stage-viewport)::-webkit-scrollbar { width:12px; height:12px; }
+  :where([class*="overflow-auto"],[class*="overflow-x-auto"],[class*="overflow-y-auto"],textarea,#deck-pills,#a4-stage-viewport)::-webkit-scrollbar-track { background:color-mix(in srgb,var(--bg-elevated) 76%,transparent); border:1px solid var(--border-color); border-radius:12px; }
+  :where([class*="overflow-auto"],[class*="overflow-x-auto"],[class*="overflow-y-auto"],textarea,#deck-pills,#a4-stage-viewport)::-webkit-scrollbar-thumb { background:#64748b; border:2px solid var(--bg-elevated); border-radius:12px; cursor:grab; }
+  :where([class*="overflow-auto"],[class*="overflow-x-auto"],[class*="overflow-y-auto"],textarea,#deck-pills,#a4-stage-viewport)::-webkit-scrollbar-thumb:hover { background:#10b981; }
+  :where([class*="overflow-auto"],[class*="overflow-x-auto"],[class*="overflow-y-auto"],textarea,#deck-pills,#a4-stage-viewport)::-webkit-scrollbar-thumb:active { background:#059669; cursor:grabbing; }
+
+  /* Queue body remains normally clickable/selectable. Only the scrollbar is a grab target. */
+  #deck-pills { cursor:auto !important; outline:0 !important; box-shadow:none !important; background:transparent; touch-action:pan-x pan-y; }
+  #deck-pills:hover { cursor:auto !important; outline:0 !important; box-shadow:none !important; background:transparent !important; }
+  #deck-pills *, #deck-pills:hover * { cursor:auto !important; user-select:auto !important; }
+  #deck-pills button, #deck-pills [role="button"] { cursor:pointer !important; }
+  #deck-pills input, #deck-pills select, #deck-pills textarea { cursor:text !important; }
+  #deck-pills.is-dragging, #deck-pills.is-dragging * { cursor:auto !important; user-select:auto !important; }
+  #deck-pills::-webkit-scrollbar-thumb { cursor:grab !important; }
+  #deck-pills::-webkit-scrollbar-thumb:hover { background:#10b981 !important; box-shadow:0 0 0 2px rgba(16,185,129,.2); }
+  #deck-pills::-webkit-scrollbar-thumb:active { background:#059669 !important; cursor:grabbing !important; }
+
+  /* Shared translucent glass surfaces: theme variables continue to drive each palette. */
+  .theme-card {
+    background-color:var(--bg-card);
+    background-color:color-mix(in srgb,var(--bg-card) 84%,transparent);
+    -webkit-backdrop-filter:blur(18px) saturate(145%);
+    backdrop-filter:blur(18px) saturate(145%);
+    border-color:color-mix(in srgb,var(--border-color) 82%,transparent) !important;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 10px 28px rgba(0,0,0,.08);
+  }
+  .theme-elevated, .theme-input {
+    -webkit-backdrop-filter:blur(12px) saturate(135%);
+    backdrop-filter:blur(12px) saturate(135%);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.08);
+  }
+  .theme-card, .theme-input, .theme-elevated, button, input, select, textarea, summary {
+    transition:border-color .16s ease,box-shadow .16s ease,background-color .16s ease,transform .16s ease;
+  }
+  .theme-card button:hover, button.theme-elevated:hover, button.theme-input:hover { border-color:#10b981; }
+  button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible {
+    outline:2px solid rgba(16,185,129,.8); outline-offset:2px;
+  }
+  header.sticky { -webkit-backdrop-filter:blur(24px) saturate(155%); backdrop-filter:blur(24px) saturate(155%); }
+  #app-utility-menu[open] .utility-menu-content, #feedback-floating-panel, .cl-layout-popover {
+    -webkit-backdrop-filter:blur(24px) saturate(155%);
+    backdrop-filter:blur(24px) saturate(155%);
+  }
+
+  /* Bulk & Label Feeder: allocate width to the working stage while keeping feeder scroll independent. */
+  #view-bulk { grid-template-columns:minmax(300px,var(--bulk-feeder-width,32%)) 14px minmax(0,1fr) !important; gap:12px !important; align-items:stretch !important; }
+  #view-bulk > #bulk-feeder-column { min-width:0; min-height:0; height:100%; overflow-y:auto; overflow-x:hidden; padding-right:4px; }
+  #view-bulk > #bulk-stage-column { min-width:0; min-height:0; height:100%; }
+  #bulk-feeder-column > .theme-card { padding:16px !important; gap:12px !important; }
+  #bulk-carousel-panel { min-width:0; }
+  #bulk-split-wrapper { min-width:0; }
+
+  /* Custom Carrier Run: clear settings / preview split and independent scrolling. */
+  #view-carrier { grid-template-columns:minmax(330px,var(--carrier-settings-width,38%)) 14px minmax(0,1fr) !important; gap:12px !important; align-items:stretch !important; }
+  #view-carrier > div:first-child { min-width:0; min-height:0; height:100%; overflow:auto; padding-right:4px; }
+  #view-carrier > #carrier-preview-column { min-width:0; min-height:0; height:100%; display:flex; flex-direction:column; }
+  #carrier-preview-column > .theme-card { flex:1 1 auto; min-height:0; }
+  #cl-single-view { min-width:0; min-height:0; }
+  #cl-single-view > div:first-child { min-width:0; min-height:0; overflow:auto; }
+  #cl-generated-list { min-width:0; min-height:0; }
+  #cl-label-layout-controls > summary { list-style:none; }
+  #cl-label-layout-controls > summary::-webkit-details-marker { display:none; }
+  #cl-label-layout-controls[open] .cl-layout-popover { display:block; }
+  .cl-layout-popover { background:var(--bg-card); color:var(--text-main); }
+
+  /* Trailer & Single-Scan Master Code: more room for the manifest and scan history. */
+  #view-trailer { grid-template-columns:minmax(320px,.82fr) minmax(0,1.18fr) !important; gap:16px !important; align-items:stretch !important; min-height:calc(100vh - 170px); }
+  #view-trailer > div { min-width:0; min-height:0; }
+  #view-trailer > div:first-child { grid-column:1 !important; grid-row:1; max-height:calc(100vh - 170px); overflow:auto; padding-right:4px; }
+  #view-trailer > div:last-child { grid-column:2 !important; grid-row:1; min-width:0; }
+  #view-trailer > div:last-child > .theme-card { height:100%; min-height:0; display:flex; flex-direction:column; }
+  #view-trailer > div:last-child .overflow-x-auto { flex:1 1 auto; min-height:180px; max-height:calc(100vh - 340px); }
+  #view-trailer #tr-bulk-ids-input { min-height:78px; resize:vertical; }
+  #view-trailer #tr-rdt-input { min-height:46px; font-size:14px; }
+
+  /* Notes: compact control rail + wide document stage. */
+  #view-a4note { grid-template-columns:minmax(300px,.38fr) minmax(0,.62fr) !important; gap:16px !important; min-height:calc(100vh - 164px) !important; max-height:calc(100vh - 164px) !important; height:calc(100vh - 164px); }
+  #view-a4note > div:first-child { grid-column:1 !important; grid-row:1; min-width:0; min-height:0; height:100%; overflow-y:auto; overflow-x:hidden; padding-right:5px; }
+  #view-a4note > div:last-child { grid-column:2 !important; grid-row:1; min-width:0; min-height:0; height:100%; }
+  #a4-stage-viewport { min-width:0; min-height:0; flex:1 1 0; }
+  #a4-paper-sheet { flex:0 0 auto; }
+
+  @media(max-width:1150px){
+    #view-bulk { grid-template-columns:minmax(270px,34%) 12px minmax(0,1fr) !important; }
+    #view-carrier { grid-template-columns:minmax(300px,40%) 12px minmax(0,1fr) !important; }
+    #view-trailer { grid-template-columns:minmax(0,1fr) !important; min-height:0; }
+    #view-trailer > div:first-child { grid-column:1 !important; grid-row:1; max-height:none; overflow:visible; }
+    #view-trailer > div:last-child { grid-column:1 !important; grid-row:2; }
+    #view-trailer > div:last-child > .theme-card { height:auto; }
+    #view-trailer > div:last-child .overflow-x-auto { max-height:420px; }
+    #view-a4note { grid-template-columns:minmax(270px,.4fr) minmax(0,.6fr) !important; }
+  }
+  @media(max-width:900px){
+    #view-carrier { grid-template-columns:minmax(0,1fr) !important; }
+    #view-carrier > div:first-child { height:auto; max-height:none; overflow:visible; }
+    #view-carrier > #carrier-preview-column { height:auto; }
+    #view-trailer { grid-template-columns:minmax(0,1fr) !important; }
+    #view-trailer > div:first-child { grid-column:1 !important; grid-row:1; max-height:none; overflow:visible; }
+    #view-trailer > div:last-child { grid-column:1 !important; grid-row:2; }
+    #view-a4note { grid-template-columns:minmax(0,1fr) !important; min-height:0 !important; max-height:none !important; height:auto; overflow:visible; }
+    #view-a4note > div:first-child { grid-column:1 !important; grid-row:1; height:auto; min-height:0; overflow:visible; }
+    #view-a4note > div:last-child { grid-column:1 !important; grid-row:2; height:auto; min-height:0; overflow:visible; }
+    #a4-stage-viewport { min-height:55vh; }
+    #view-bulk { grid-template-columns:minmax(0,1fr) !important; }
+  }
+  @media(prefers-reduced-motion:reduce){
+    .theme-card, .theme-input, .theme-elevated, button, input, select, textarea, summary { transition:none !important; }
+  }
+</style>
+
 </head>
 <body class="min-h-screen flex flex-col font-sans antialiased selection:bg-emerald-500/20 selection:text-emerald-500">
 
@@ -617,7 +735,7 @@
                     <i data-lucide="file-text" class="w-3.5 h-3.5"></i> Notes
                 </button>
                 <button onclick="switchTab('todo')" id="tab-todo" class="flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium rounded-lg theme-text-muted hover:opacity-90 transition-all">
-                    <i data-lucide="check-square" class="w-3.5 h-3.5"></i> Tasks
+                    <i data-lucide="check-square" class="w-3.5 h-3.5"></i> Tasks <span class="tasks-beta-pill">BETA</span>
                     <span id="nav-todo-count" class="px-1.5 py-0.2 theme-elevated rounded text-[10px] font-mono">0</span>
                 </button>
             </nav>
@@ -1251,35 +1369,21 @@ FF-DPD02, SKU-505, 40, DOCK-A</textarea>
                         </div>
                     </details>
 
-                    <div class="p-3 rounded-xl border theme-border theme-elevated/40 space-y-2">
-                        <div class="flex justify-between items-center">
-                            <span class="text-[10px] font-mono uppercase font-bold text-emerald-500">1. Client</span>
-                            <button onclick="promptNewClientPreset()" class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-500 font-semibold">+ Add Client</button>
-                        </div>
-                        <div class="grid grid-cols-12 gap-2">
-                            <div class="col-span-7">
-                                <select id="cl-client-preset" onchange="syncCarrierPreset('client')" class="w-full theme-card border rounded-lg px-2.5 py-2 text-xs font-medium outline-none"></select>
-                            </div>
-                            <div class="col-span-5">
-                                <input type="text" id="cl-client-code" value="FF" oninput="updateCarrierPreview()" class="w-full theme-input border-2 border-emerald-500/40 rounded-lg px-2.5 py-1.5 text-xs font-mono font-extrabold uppercase outline-none">
-                            </div>
-                        </div>
-                    </div>
+                    <div class="carrier-preset-card border theme-border theme-elevated/40 rounded-xl p-2.5">
+  <div class="carrier-preset-row">
+    <label class="carrier-preset-heading" for="cl-client-preset">Client</label>
+    <select id="cl-client-preset" onchange="syncCarrierPreset('client')" class="carrier-preset-select theme-card border rounded-lg px-2.5 py-2 text-xs font-semibold outline-none" aria-label="Choose client"></select>
+    <input type="text" id="cl-client-code" value="FF" oninput="updateCarrierPreview()" class="carrier-preset-code theme-input border-2 border-emerald-500/40 rounded-lg px-2.5 py-2 text-xs font-mono font-extrabold uppercase outline-none" aria-label="Client code">
+  </div>
+</div>
 
-                    <div class="p-3 rounded-xl border theme-border theme-elevated/40 space-y-2">
-                        <div class="flex justify-between items-center">
-                            <span class="text-[10px] font-mono uppercase font-bold text-emerald-500">2. Carrier</span>
-                            <button onclick="promptNewCarrierPreset()" class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-500 font-semibold">+ Add Carrier</button>
-                        </div>
-                        <div class="grid grid-cols-12 gap-2">
-                            <div class="col-span-7">
-                                <select id="cl-carrier-preset" onchange="syncCarrierPreset('carrier')" class="w-full theme-card border rounded-lg px-2.5 py-2 text-xs font-medium outline-none"></select>
-                            </div>
-                            <div class="col-span-5">
-                                <input type="text" id="cl-carrier-code" value="RM" oninput="updateCarrierPreview()" class="w-full theme-input border-2 border-emerald-500/40 rounded-lg px-2.5 py-1.5 text-xs font-mono font-extrabold uppercase outline-none">
-                            </div>
-                        </div>
-                    </div>
+                    <div class="carrier-preset-card border theme-border theme-elevated/40 rounded-xl p-2.5">
+  <div class="carrier-preset-row">
+    <label class="carrier-preset-heading" for="cl-carrier-preset">Carrier</label>
+    <select id="cl-carrier-preset" onchange="syncCarrierPreset('carrier')" class="carrier-preset-select theme-card border rounded-lg px-2.5 py-2 text-xs font-semibold outline-none" aria-label="Choose carrier"></select>
+    <input type="text" id="cl-carrier-code" value="RM" oninput="updateCarrierPreview()" class="carrier-preset-code theme-input border-2 border-emerald-500/40 rounded-lg px-2.5 py-2 text-xs font-mono font-extrabold uppercase outline-none" aria-label="Carrier code">
+  </div>
+</div>
 
                     <div class="grid grid-cols-3 gap-2.5 pt-1">
                         <div>
@@ -1428,6 +1532,31 @@ FF-DPD02, SKU-505, 40, DOCK-A</textarea>
                                 <input type="checkbox" id="cl-show-penspace" checked onchange="renderSelectedCarrierMockup()" class="accent-emerald-500">
                                 <span>Time/Sign</span>
                             </label>
+                            <details id="cl-label-layout-controls" class="relative">
+                                <summary class="list-none cursor-pointer select-none theme-input border rounded px-2 py-1 font-bold hover:border-emerald-500" title="Adjust the label layout and writing area">Layout ▾</summary>
+                                <div class="cl-layout-popover absolute right-0 top-full mt-2 z-40 min-w-[270px] p-3 rounded-xl border theme-border theme-card shadow-xl space-y-2 text-[10px]">
+                                    <div class="font-bold uppercase tracking-wide text-emerald-500">Label layout controls</div>
+                                    <div class="grid grid-cols-2 gap-2">
+                                        <label class="block theme-text-muted">Writing space / line (mm)
+                                            <input type="number" id="cl-pen-space-mm" min="6" max="40" step="1" value="12" onchange="renderSelectedCarrierMockup()" class="mt-1 w-full theme-input border rounded px-2 py-1.5 text-xs font-mono font-bold">
+                                        </label>
+                                        <label class="block theme-text-muted">Time / Sign text (pt)
+                                            <input type="number" id="cl-pen-font-pt" min="7" max="22" step="1" value="11" onchange="renderSelectedCarrierMockup()" class="mt-1 w-full theme-input border rounded px-2 py-1.5 text-xs font-mono font-bold">
+                                        </label>
+                                    </div>
+                                    <label class="block theme-text-muted">Date text size (pt)
+                                            <input type="number" id="cl-date-font-pt" min="6" max="24" step="1" value="10" onchange="renderSelectedCarrierMockup()" class="mt-1 w-full theme-input border rounded px-2 py-1.5 text-xs font-mono font-bold">
+                                        </label>
+                                        <label class="block theme-text-muted">Time / Sign arrangement
+                                        <select id="cl-pen-layout" onchange="renderSelectedCarrierMockup()" class="mt-1 w-full theme-input border rounded px-2 py-1.5 text-xs font-semibold">
+                                            <option value="auto" selected>Auto (based on label shape)</option>
+                                            <option value="side">Side by side</option>
+                                            <option value="stacked">Stacked (more writing room)</option>
+                                        </select>
+                                    </label>
+                                    <p class="theme-text-dim leading-relaxed">Writing space is applied to both the preview and printed labels. Save Defaults stores these values.</p>
+                                </div>
+                            </details>
                             <div class="flex items-center gap-1 theme-input border rounded px-1.5 py-0.5" title="Serial Badge Background Colour (Presets + Custom)">
                                 <span>Serial Bg:</span>
                                 <button type="button" onclick="setClSerialBg('#18181b')" class="w-3.5 h-3.5 rounded-xs bg-zinc-900 border border-zinc-400" title="Black"></button>
@@ -1993,11 +2122,7 @@ FF-DPD02, SKU-505, 40, DOCK-A</textarea>
 
     </main>
 
-    <footer class="border-t theme-border py-4 px-6 text-center text-[11px] font-mono theme-text-dim flex flex-wrap justify-between gap-2 max-w-[1440px] w-full mx-auto">
-        <span>BARCODE GENERATOR // SHASH</span>
-        <span id="ui-cloud-timestamp">Cloud: —</span>
-        <span id="ui-json-backup-timestamp">JSON Backup: —</span>
-    </footer>
+    <!-- Footer status removed; live sync and backup details are available in the More menu. -->
 
     <canvas id="offscreen-canvas" class="hidden"></canvas>
     <div id="toast" class="fixed bottom-5 right-5 theme-elevated border text-xs font-medium px-4 py-2.5 rounded-lg shadow-2xl flex items-center gap-2 transform translate-y-20 opacity-0 transition-all duration-300 z-50 pointer-events-none">
@@ -2850,6 +2975,115 @@ FF-DPD02, SKU-505, 40, DOCK-A</textarea>
 
                 safeOpenPrintWindow(`<!DOCTYPE html><html><head><style>@page{size:A4 portrait;margin:8mm;}body{margin:0;font-family:monospace;}</style></head><body>${pagesHtml}<script>window.onload=function(){setTimeout(function(){window.print();},180);};<\/script>
 
+
+<style id="carrier-tab-no-crop-fix">
+  /* Carrier tab grows with its content instead of being trapped in the fixed-height compact workspace. */
+  body.carrier-workspace main { height:auto !important; max-height:none !important; min-height:calc(100vh - 76px) !important; overflow:visible !important; }
+  body.carrier-workspace #view-carrier { height:auto !important; max-height:none !important; min-height:calc(100vh - 150px) !important; overflow:visible !important; align-items:start !important; }
+  body.carrier-workspace #view-carrier > div:first-child,
+  body.carrier-workspace #view-carrier > #carrier-preview-column { height:auto !important; max-height:none !important; min-height:0 !important; overflow:visible !important; align-self:start !important; }
+  body.carrier-workspace #view-carrier > #carrier-preview-column > .theme-card { height:auto !important; min-height:560px !important; overflow:visible !important; }
+  body.carrier-workspace #view-carrier > #carrier-resizer { align-self:stretch !important; min-height:100% !important; }
+  @media(max-width:900px) {
+    body.carrier-workspace main { min-height:0 !important; }
+    body.carrier-workspace #view-carrier { min-height:0 !important; }
+    body.carrier-workspace #view-carrier > #carrier-preview-column > .theme-card { min-height:0 !important; }
+  }
+</style>
+\n
+<style id="carrier-tab-layout-root-fix">
+  /* Do not apply the fixed-height scanning workspace to Carrier Labels.
+     Its settings and preview are a full document layout, not a viewport panel. */
+  body.carrier-workspace main {
+    width:100% !important;
+    max-width:1440px !important;
+    height:auto !important;
+    max-height:none !important;
+    min-height:calc(100vh - 76px) !important;
+    overflow:visible !important;
+    padding:16px 24px 32px !important;
+  }
+  body.carrier-workspace #view-carrier {
+    display:grid !important;
+    grid-template-columns:minmax(300px,var(--carrier-settings-width,40%)) 14px minmax(0,1fr) !important;
+    grid-template-rows:auto !important;
+    align-items:stretch !important;
+    gap:12px !important;
+    height:auto !important;
+    max-height:none !important;
+    min-height:0 !important;
+    overflow:visible !important;
+    padding:0 0 28px !important;
+  }
+  body.carrier-workspace #view-carrier > div:first-child {
+    grid-column:1 !important;
+    grid-row:1 !important;
+    width:auto !important;
+    height:auto !important;
+    max-height:none !important;
+    min-height:0 !important;
+    overflow:visible !important;
+    align-self:start !important;
+    padding-right:0 !important;
+  }
+  body.carrier-workspace #view-carrier > #carrier-resizer {
+    grid-column:2 !important;
+    grid-row:1 !important;
+    display:flex !important;
+    width:14px !important;
+    min-height:100% !important;
+    height:auto !important;
+    align-self:stretch !important;
+    overflow:visible !important;
+  }
+  body.carrier-workspace #view-carrier > #carrier-preview-column {
+    grid-column:3 !important;
+    grid-row:1 !important;
+    width:auto !important;
+    height:auto !important;
+    max-height:none !important;
+    min-height:0 !important;
+    overflow:visible !important;
+    align-self:start !important;
+  }
+  body.carrier-workspace #carrier-preview-column > .theme-card {
+    height:auto !important;
+    min-height:560px !important;
+    max-height:none !important;
+    overflow:visible !important;
+  }
+  body.carrier-workspace #cl-single-view,
+  body.carrier-workspace #cl-generated-list {
+    min-height:0 !important;
+    max-height:none !important;
+    overflow:visible !important;
+  }
+  @media(max-width:900px) {
+    body.carrier-workspace main {
+      min-height:0 !important;
+      padding:12px !important;
+    }
+    body.carrier-workspace #view-carrier {
+      grid-template-columns:minmax(0,1fr) !important;
+      gap:16px !important;
+    }
+    body.carrier-workspace #view-carrier > div:first-child {
+      grid-column:1 !important;
+      grid-row:1 !important;
+    }
+    body.carrier-workspace #view-carrier > #carrier-resizer {
+      display:none !important;
+    }
+    body.carrier-workspace #view-carrier > #carrier-preview-column {
+      grid-column:1 !important;
+      grid-row:2 !important;
+    }
+    body.carrier-workspace #carrier-preview-column > .theme-card {
+      min-height:0 !important;
+    }
+  }
+</style>
+
 </body></html>`);
             } catch (e) {
                 showToast("A4 print handled safely.");
@@ -3014,12 +3248,31 @@ FF-DPD02, SKU-505, 40, DOCK-A</textarea>
         }
 
         function renderClientCarrierPresets() {
-            document.getElementById('cl-client-preset').innerHTML = savedClients.map(c => `<option value="${escapeHtml(c.code)}">${escapeHtml(c.code)} — ${escapeHtml(c.name)}</option>`).join('');
-            document.getElementById('cl-carrier-preset').innerHTML = savedCarriers.map(c => `<option value="${escapeHtml(c.code)}">${escapeHtml(c.code)} — ${escapeHtml(c.name)}</option>`).join('');
+            const clientSelect = document.getElementById('cl-client-preset');
+            const carrierSelect = document.getElementById('cl-carrier-preset');
+            const previousClient = clientSelect.value;
+            const previousCarrier = carrierSelect.value;
+            clientSelect.innerHTML = savedClients.map(c => `<option value="${escapeHtml(c.code)}">${escapeHtml(c.code)} — ${escapeHtml(c.name)}</option>`).join('') + '<option value="__add_client__">＋ Add a new client…</option>';
+            carrierSelect.innerHTML = savedCarriers.map(c => `<option value="${escapeHtml(c.code)}">${escapeHtml(c.code)} — ${escapeHtml(c.name)}</option>`).join('') + '<option value="__add_carrier__">＋ Add a new carrier…</option>';
+            if (savedClients.some(c => c.code === previousClient)) clientSelect.value = previousClient;
+            if (savedCarriers.some(c => c.code === previousCarrier)) carrierSelect.value = previousCarrier;
         }
         function promptNewClientPreset() { const c = prompt("Client Code:")?.trim().toUpperCase(); if (!c) return; if (!/^[A-Z0-9_-]{1,10}$/.test(c)) return showToast('Use 1–10 letters, numbers, hyphens or underscores for client codes.'); if (savedClients.some(x => String(x.code).toUpperCase() === c)) return showToast('That client code already exists.'); const n = prompt(`Client Name:`, c) || c; savedClients.push({ id: `client:${c}`, code: c, name: n }); safeLocalCacheWrite('wmsCustomClientsV2', savedClients); renderClientCarrierPresets(); document.getElementById('cl-client-preset').value = c; document.getElementById('cl-client-code').value = c; autoSetNextAvailableSerial(); }
         function promptNewCarrierPreset() { const c = prompt("Carrier Code:")?.trim().toUpperCase(); if (!c) return; if (!/^[A-Z0-9_-]{1,10}$/.test(c)) return showToast('Use 1–10 letters, numbers, hyphens or underscores for carrier codes.'); if (savedCarriers.some(x => String(x.code).toUpperCase() === c)) return showToast('That carrier code already exists.'); const n = prompt(`Carrier Name:`, c) || c; savedCarriers.push({ id: `carrier:${c}`, code: c, name: n }); safeLocalCacheWrite('wmsCustomCarriersV2', savedCarriers); renderClientCarrierPresets(); document.getElementById('cl-carrier-preset').value = c; document.getElementById('cl-carrier-code').value = c; autoSetNextAvailableSerial(); }
-        function syncCarrierPreset(kind) { if (kind === 'client') document.getElementById('cl-client-code').value = document.getElementById('cl-client-preset').value; else document.getElementById('cl-carrier-code').value = document.getElementById('cl-carrier-preset').value; autoSetNextAvailableSerial(); }
+        function syncCarrierPreset(kind) {
+            const isClient = kind === 'client';
+            const select = document.getElementById(isClient ? 'cl-client-preset' : 'cl-carrier-preset');
+            const codeInput = document.getElementById(isClient ? 'cl-client-code' : 'cl-carrier-code');
+            const addValue = isClient ? '__add_client__' : '__add_carrier__';
+            const previousCode = codeInput.value;
+            if (select.value === addValue) {
+                if (isClient) promptNewClientPreset(); else promptNewCarrierPreset();
+                if (select.value === addValue) select.value = [...select.options].some(o => o.value === previousCode) ? previousCode : (select.options[0]?.value || '');
+                return;
+            }
+            codeInput.value = select.value;
+            autoSetNextAvailableSerial();
+        }
         function setCarrierOrientation(orient) {
             carrierOrientation = orient;
             document.getElementById('btn-orient-landscape').className = orient === 'landscape' ? "px-2.5 py-1 rounded font-semibold bg-emerald-600 text-white" : "px-2.5 py-1 rounded font-medium theme-text-muted";
@@ -3036,10 +3289,13 @@ FF-DPD02, SKU-505, 40, DOCK-A</textarea>
             if (mode === 'grid') renderCarrierGrid();
         }
         function getTodayIsoDate() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
-        function formatIsoToYYMMDD(s) { return (!s || s.length < 10) ? '261119' : s.slice(2, 4) + s.slice(5, 7) + s.slice(8, 10); }
+        function formatIsoToYYMMDD(s) {
+            const value = /^\d{4}-\d{2}-\d{2}$/.test(String(s || '')) ? String(s) : getTodayIsoDate();
+            return value.slice(2, 4) + value.slice(5, 7) + value.slice(8, 10);
+        }
         function formatHumanDate(iso, style) {
-            if (!iso || iso.length < 10) return '19/11/2026';
-            const yyyy = iso.slice(0, 4), yy = iso.slice(2, 4), mm = iso.slice(5, 7), dd = iso.slice(8, 10);
+            const value = /^\d{4}-\d{2}-\d{2}$/.test(String(iso || '')) ? String(iso) : getTodayIsoDate();
+            const yyyy = value.slice(0, 4), yy = value.slice(2, 4), mm = value.slice(5, 7), dd = value.slice(8, 10);
             const mName = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'][parseInt(mm, 10) - 1] || 'NOV';
             if (style === 'DD MMM, YYYY') return `${dd} ${mName}, ${yyyy}`;
             if (style === 'YYMMDD') return `${yy}${mm}${dd}`;
@@ -3094,8 +3350,9 @@ FF-DPD02, SKU-505, 40, DOCK-A</textarea>
             const sizeCls = serSize === 'xl' ? 'px-3.5 py-1 text-white text-3xl font-black rounded' : (serSize === 'md' ? 'px-2.5 py-0.5 text-white text-lg font-black rounded' : 'px-3 py-1 text-white text-2xl font-black rounded');
             const badgeStyle = `background-color:${serBg};`;
 
-            box.style.width = isLand ? '420px' : '280px';
-            box.style.height = isLand ? '280px' : '420px';
+            box.style.width = isLand ? 'min(100%, 680px)' : 'min(100%, 440px)';
+            box.style.height = 'auto';
+            box.style.aspectRatio = isLand ? '3 / 2' : '2 / 3';
             box.style.borderWidth = `${bWidth}px`;
 
             const penHtmlLand = showPen ? `
@@ -3219,27 +3476,50 @@ FF-DPD02, SKU-505, 40, DOCK-A</textarea>
             for (let i = 0; i < ids.length; i += chunkSize) {
                 currentTrailerIdChunks.push(ids.slice(i, i + chunkSize));
             }
-            if (!currentTrailerIdChunks.length) currentTrailerIdChunks.push(['FF-DPD26111901']);
+            const countLabel = document.getElementById('tr-master-count-lbl');
+            const note = document.getElementById('tr-qr-scan-note');
+            const canvas = document.getElementById('tr-master-qr-canvas');
+            const simulateButton = document.querySelector('button[onclick="simulateSingleMasterScan()"]');
+            const printButton = document.querySelector('button[onclick="printTrailerMasterCode()"]');
+            if (!ids.length) {
+                currentTrailerIdChunks = [];
+                if (countLabel) countLabel.innerText = '0 IDs · No QR generated';
+                if (note) note.innerText = 'Enter one or more shipment IDs to generate a master QR code.';
+                if (canvas) {
+                    const context = canvas.getContext('2d');
+                    if (context) context.clearRect(0, 0, canvas.width, canvas.height);
+                    canvas.removeAttribute('data-code');
+                }
+                if (simulateButton) simulateButton.disabled = true;
+                if (printButton) printButton.disabled = true;
+                return;
+            }
+            if (simulateButton) simulateButton.disabled = false;
+            if (printButton) printButton.disabled = false;
 
             const sheetsNeeded = currentTrailerIdChunks.length;
-            document.getElementById('tr-master-count-lbl').innerText = `${ids.length} ID${ids.length === 1 ? '' : 's'} (${sheetsNeeded} QR${sheetsNeeded === 1 ? '' : 's'})`;
-            document.getElementById('tr-qr-scan-note').innerText = sheetsNeeded <= 1
-                ? "1 QR scans all IDs in 1 pull. QR box stays fixed size up to 1,000+ IDs."
+            if (countLabel) countLabel.innerText = `${ids.length} ID${ids.length === 1 ? '' : 's'} (${sheetsNeeded} QR${sheetsNeeded === 1 ? '' : 's'})`;
+            if (note) note.innerText = sheetsNeeded <= 1
+                ? '1 QR scans all IDs in 1 pull. QR box stays fixed size up to 1,000+ IDs.'
                 : `${ids.length} IDs split into ${sheetsNeeded} compact QRs (up to 100 IDs/QR) so every QR stays fixed-size & scannable.`;
 
             try {
-                const c = document.getElementById('tr-master-qr-canvas');
-                bwipjs.toCanvas(c, {
+                if (!canvas) throw new Error('Master QR canvas is missing.');
+                if (typeof bwipjs === 'undefined' || !bwipjs || typeof bwipjs.toCanvas !== 'function') throw new Error('QR generator is unavailable.');
+                bwipjs.toCanvas(canvas, {
                     bcid: 'qrcode',
-                    text: currentTrailerIdChunks[0].join(',') || 'FF-DPD26111901',
+                    text: currentTrailerIdChunks[0].join(','),
                     scale: 2,
                     paddingwidth: 3,
                     paddingheight: 3,
                     backgroundcolor: 'ffffff'
                 });
-                c.style.width = '88px';
-                c.style.height = '88px';
-            } catch (e) {}
+                canvas.style.width = '88px';
+                canvas.style.height = '88px';
+            } catch (e) {
+                if (note) note.innerText = `Could not generate the master QR: ${e.message || e}`;
+                console.error('Master QR generation failed:', e);
+            }
         }
 
         function pullTodayLabelsIntoTrailerBuilder() {
@@ -3261,12 +3541,20 @@ FF-DPD02, SKU-505, 40, DOCK-A</textarea>
 
         function simulateSingleMasterScan() {
             if (!currentTrailerMasterPayload) generateTrailerSingleMasterCode();
+            if (!currentTrailerMasterPayload || !currentTrailerIdChunks.length) {
+                showToast('Enter shipment IDs before simulating a master scan.');
+                return;
+            }
             document.getElementById('tr-rdt-input').value = currentTrailerMasterPayload;
             processTrailerRdtScan();
         }
 
         function printTrailerMasterCode() {
             generateTrailerSingleMasterCode();
+            if (!currentTrailerIdChunks.length) {
+                showToast('Enter shipment IDs before printing a master QR code.');
+                return;
+            }
             const trl = document.getElementById('tr-trailer-id').value || 'TRL-01';
             const off = document.getElementById('offscreen-canvas');
             const win = window.open('', '_blank');
@@ -6405,50 +6693,26 @@ FF-DPD02, SKU-505, 40, DOCK-A</textarea>
   function setupQueueDrag(){
     const el=$('deck-pills');
     if(!el || el.dataset.dragReady) return;
-    el.dataset.dragReady='1';
+    el.dataset.dragReady='native-scrollbar';
+    // Do not capture pointer events on the queue body: ID buttons and column Copy
+    // buttons must receive their normal click/focus events. Drag the native
+    // horizontal or vertical scrollbar thumb to scroll instead.
+    el.classList.remove('is-dragging');
+    el.style.cursor='auto';
     const queueHeader=$('bulk-left-queue')?.firstElementChild;
-    if(queueHeader && !$('queue-drag-hint')){const hint=document.createElement('span');hint.id='queue-drag-hint';hint.textContent='↔ Drag to scroll';hint.title='Grab and drag anywhere in the queue left or right to scroll';hint.style.cssText='font:600 9px ui-monospace,monospace;color:var(--text-muted);white-space:nowrap;opacity:.8;';queueHeader.appendChild(hint);}
-    let active=false,startX=0,startScroll=0,moved=false,pointerId=null;
-    const finish=(e)=>{
-      if(!active) return;
-      active=false;
-      try{if(pointerId!==null && el.hasPointerCapture?.(pointerId))el.releasePointerCapture(pointerId);}catch(_){ }
-      pointerId=null;
-      el.classList.remove('is-dragging');
-      if(moved){
-        el.dataset.suppressClick='1';
-        el.dataset.userDragging='1';
-        setTimeout(()=>{delete el.dataset.suppressClick;delete el.dataset.userDragging;},450);
-      }else{
-        delete el.dataset.userDragging;
-      }
-      moved=false;
-    };
-    el.addEventListener('pointerdown',e=>{
-      if(e.pointerType==='touch' || (e.pointerType==='mouse' && e.button!==0)) return;
-      active=true;moved=false;pointerId=e.pointerId;startX=e.clientX;startScroll=el.scrollLeft;
-      try{el.setPointerCapture?.(e.pointerId);}catch(_){ }
-    });
-    el.addEventListener('pointermove',e=>{
-      if(!active || (pointerId!==null && e.pointerId!==pointerId)) return;
-      const dx=e.clientX-startX;
-      if(Math.abs(dx)>3){
-        moved=true;
-        el.classList.add('is-dragging');
-        el.dataset.userDragging='1';
-        el.scrollLeft=startScroll-dx;
-        e.preventDefault();
-      }
-    },{passive:false});
-    el.addEventListener('pointerup',finish);
-    el.addEventListener('pointercancel',finish);
-    el.addEventListener('lostpointercapture',finish);
-    el.addEventListener('click',e=>{
-      if(el.dataset.suppressClick){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();delete el.dataset.suppressClick;}
-    },true);
+    if(queueHeader && !$('queue-drag-hint')){
+      const hint=document.createElement('span');
+      hint.id='queue-drag-hint';
+      hint.textContent='↕ ↔ Use scroll bars';
+      hint.title='Drag the scrollbar thumb to move the queue vertically or horizontally';
+      hint.style.cssText='font:600 9px ui-monospace,monospace;color:var(--text-muted);white-space:nowrap;opacity:.8;';
+      queueHeader.appendChild(hint);
+    }
+    // Shift + wheel remains a convenient horizontal scroll gesture.
     el.addEventListener('wheel',e=>{
       if(e.shiftKey && Math.abs(e.deltaY)>Math.abs(e.deltaX)){
-        el.scrollLeft+=e.deltaY;e.preventDefault();
+        el.scrollLeft+=e.deltaY;
+        e.preventDefault();
       }
     },{passive:false});
   }
@@ -6566,7 +6830,7 @@ FF-DPD02, SKU-505, 40, DOCK-A</textarea>
   window.getCarrierDefaultsFromUi=function(){
     const base=typeof baseGetCarrierDefaults==='function'?baseGetCarrierDefaults():{};
     const d=getCarrierDimensions();
-    return {...base,widthMm:d.width,heightMm:d.height,hriEnabled:$('cl-hri-enabled')?.checked??true,hriFontPt:clamp($('cl-hri-font-size')?.value,6,30),hriColor:$('cl-hri-color')?.value||'#111827'};
+    return {...base,widthMm:d.width,heightMm:d.height,hriEnabled:$('cl-hri-enabled')?.checked??true,hriFontPt:clamp($('cl-hri-font-size')?.value,6,30),hriColor:$('cl-hri-color')?.value||'#111827',penSpaceMm:clamp($('cl-pen-space-mm')?.value,6,40),penFontPt:clamp($('cl-pen-font-pt')?.value,7,22),penLayout:$('cl-pen-layout')?.value||'auto'};
   };
   window.applyCarrierDefaults=function(d){
     if(!d)return;
@@ -6575,6 +6839,9 @@ FF-DPD02, SKU-505, 40, DOCK-A</textarea>
     if($('cl-hri-enabled'))$('cl-hri-enabled').checked=d.hriEnabled!==false;
     if($('cl-hri-font-size'))$('cl-hri-font-size').value=clamp(d.hriFontPt||12,6,30);
     if($('cl-hri-color'))$('cl-hri-color').value=/^#[0-9a-f]{6}$/i.test(d.hriColor||'')?d.hriColor:'#111827';
+    if($('cl-pen-space-mm'))$('cl-pen-space-mm').value=clamp(d.penSpaceMm??12,6,40);
+    if($('cl-pen-font-pt'))$('cl-pen-font-pt').value=clamp(d.penFontPt??11,7,22);
+    if($('cl-pen-layout'))$('cl-pen-layout').value=['auto','side','stacked'].includes(d.penLayout)?d.penLayout:'auto';
     if($('cl-printer-size-preset'))$('cl-printer-size-preset').value='custom';
     if(typeof baseApplyCarrierDefaults==='function')baseApplyCarrierDefaults({...d,marginMm:d.marginMm??'1',borderWidth:d.borderWidth??'1'});
     updateCarrierOrientationButtons();
@@ -6584,7 +6851,7 @@ FF-DPD02, SKU-505, 40, DOCK-A</textarea>
   };
   window.saveCarrierSizeDefaults=function(){window.saveCarrierDefaults();};
   window.resetCarrierDefaults=function(){
-    const d={serialSize:'lg',barHeight:'11',showPenSpace:true,serialBg:'#18181b',marginEnabled:true,marginMm:'1',borderWidth:'1',widthMm:149,heightMm:99,hriEnabled:true,hriFontPt:12,hriColor:'#111827'};
+    const d={serialSize:'lg',barHeight:'11',showPenSpace:true,serialBg:'#18181b',marginEnabled:true,marginMm:'1',borderWidth:'1',widthMm:149,heightMm:99,hriEnabled:true,hriFontPt:12,hriColor:'#111827',penSpaceMm:12,penFontPt:11,penLayout:'auto'};
     writeLocal('wmsCarrierPrintDefaultsV1',d); window.applyCarrierDefaults(d); notify('Carrier defaults restored to 149 × 99 mm, 1 mm margin and 1 px border.');
   };
   window.applySavedCarrierDefaults=function(){const d=readLocal('wmsCarrierPrintDefaultsV1',null); if(d){if(d.widthMm==null)d.widthMm=149;if(d.heightMm==null)d.heightMm=99;if(String(d.marginMm)==='4'&&String(d.borderWidth)==='2'){d.marginMm='1';d.borderWidth='1';}window.applyCarrierDefaults(d);}else window.resetCarrierDefaults();};
@@ -6611,6 +6878,11 @@ FF-DPD02, SKU-505, 40, DOCK-A</textarea>
     const hriOn=$('cl-hri-enabled')?.checked!==false;
     const hriColor=$('cl-hri-color')?.value||'#111827';
     const showPen=$('cl-show-penspace')?.checked??true;
+    const penSpaceMm=clamp($('cl-pen-space-mm')?.value,6,40);
+    const penFontPt=clamp($('cl-pen-font-pt')?.value,7,22);
+    const requestedPenLayout=$('cl-pen-layout')?.value||'auto';
+    const penStacked=requestedPenLayout==='stacked' || (requestedPenLayout==='auto' && !isLand);
+    const penCellPx=Math.max(18,Math.round(penSpaceMm*scale));
     const serialBg=$('cl-serial-bg-color')?.value||'#18181b';
     const borderWidth=clamp($('cl-border-width')?.value,0,8);
     const serialSize=$('cl-serial-size')?.value||'lg';
@@ -6654,7 +6926,7 @@ FF-DPD02, SKU-505, 40, DOCK-A</textarea>
 
     const headerFont=isLand?19:21;
     const serialPadding=serialSize==='xl'?'3px 10px':(serialSize==='md'?'2px 7px':'3px 9px');
-    const penHtml=showPen?`<div style="flex:0 0 auto;border-top:2px solid #111827;padding-top:7px;display:grid;grid-template-columns:${isLand?'1fr 1fr':'1fr'};gap:${isLand?'12px':'7px'};font:800 11px ui-monospace,monospace;color:#111827"><div style="display:flex;align-items:flex-end;min-height:${isLand?'30px':'22px'}">TIME:<span style="border-bottom:2px solid #111827;flex:1;margin-left:7px"></span></div><div style="display:flex;align-items:flex-end;min-height:${isLand?'30px':'22px'}">SIGN:<span style="border-bottom:2px solid #111827;flex:1;margin-left:7px"></span></div></div>`:'';
+    const penHtml=showPen?`<div style="flex:0 0 auto;border-top:2px solid #111827;padding-top:${Math.max(4,Math.round(2*scale))}px;display:grid;grid-template-columns:${penStacked?'1fr':'1fr 1fr'};gap:${penStacked?Math.max(4,Math.round(2*scale)):Math.max(8,Math.round(4*scale))}px;font:${penFontPt}pt ui-monospace,monospace;font-weight:800;color:#111827;box-sizing:border-box"><div style="display:flex;align-items:flex-end;min-height:${penCellPx}px;gap:7px"><span>TIME:</span><span style="border-bottom:2px solid #111827;flex:1;min-width:0;height:1em"></span></div><div style="display:flex;align-items:flex-end;min-height:${penCellPx}px;gap:7px"><span>SIGN:</span><span style="border-bottom:2px solid #111827;flex:1;min-width:0;height:1em"></span></div></div>`:'';
 
     box.innerHTML=`
       <div style="flex:0 0 auto;display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:2px solid #111827;padding:0 0 7px;color:#111827;font-family:Arial,sans-serif">
@@ -6675,7 +6947,7 @@ FF-DPD02, SKU-505, 40, DOCK-A</textarea>
   };
   window.renderCarrierGrid=function(){
     const grid=$('cl-grid-view'),off=$('offscreen-canvas');if(!grid||!off)return;grid.innerHTML='';
-    const d=getCarrierDimensions(),hriOn=$('cl-hri-enabled')?.checked!==false,fontPt=clamp($('cl-hri-font-size')?.value,6,30),color=$('cl-hri-color')?.value||'#111827';
+    const d=getCarrierDimensions(),hriOn=$('cl-hri-enabled')?.checked!==false,fontPt=clamp($('cl-hri-font-size')?.value,6,30),color=$('cl-hri-color')?.value||'#111827',penOn=$('cl-show-penspace')?.checked??true,penSpaceMm=clamp($('cl-pen-space-mm')?.value,6,40),penFontPt=clamp($('cl-pen-font-pt')?.value,7,22),requestedPenLayout=$('cl-pen-layout')?.value||'auto',penStacked=requestedPenLayout==='stacked'||(requestedPenLayout==='auto'&&d.width<d.height);
     (currentCarrierBatch||[]).forEach((item,idx)=>{
       const card=document.createElement('div');card.className='bg-white text-zinc-950 rounded-lg border-2 border-zinc-900 shadow overflow-hidden flex flex-col justify-between cursor-pointer p-2';
       card.style.aspectRatio=`${d.width}/${d.height}`;card.onclick=()=>{previewCarrierIndex=idx;window.setCarrierViewMode('single');window.updateCarrierPreview(true);};
@@ -6684,19 +6956,20 @@ FF-DPD02, SKU-505, 40, DOCK-A</textarea>
       try{if(!api)throw new Error('Barcode library unavailable');api.toCanvas(off,{bcid:'code128',text:String(item.fullCode||item.id||''),scale:2,height:12,includetext:false,paddingwidth:10,backgroundcolor:'ffffff'});img.src=off.toDataURL('image/png');img.className='max-w-full mx-auto';img.style.maxHeight='60%';}
       catch(e){img.alt='Barcode unavailable';img.style.display='none';console.error('Carrier grid barcode render failed:',e);}
       const head=document.createElement('div');head.className='bg-zinc-950 text-white px-2.5 py-1 flex justify-between font-mono font-black text-xs';head.innerHTML=`<span>${esc(item.client)} / ${esc(item.carrier)}</span><span>#${esc(item.serialPadded)} (C${item.copyIndex})</span>`;
-      card.append(head,img);if(hriOn){const text=document.createElement('div');text.textContent=item.fullCode;text.style.fontSize=`${fontPt}pt`;text.style.color=color;text.style.textAlign='center';text.style.fontWeight='700';text.style.overflowWrap='anywhere';card.appendChild(text);}grid.appendChild(card);
+      card.append(head,img);if(hriOn){const text=document.createElement('div');text.textContent=item.fullCode;text.style.fontSize=`${fontPt}pt`;text.style.color=color;text.style.textAlign='center';text.style.fontWeight='700';text.style.overflowWrap='anywhere';card.appendChild(text);}if(penOn){const sign=document.createElement('div');sign.style.display='grid';sign.style.gridTemplateColumns=penStacked?'1fr':'1fr 1fr';sign.style.gap='3px';sign.style.width='100%';sign.style.font=`${Math.max(7,penFontPt*.72)}px ui-monospace,monospace`;sign.style.fontWeight='800';sign.style.color='#111827';sign.style.borderTop='1px solid #111827';sign.style.paddingTop='3px';const lineHeight=Math.max(12,Math.round(penSpaceMm*1.25));['TIME:','SIGN:'].forEach(label=>{const row=document.createElement('div');row.textContent=label;row.style.minHeight=`${lineHeight}px`;row.style.display='flex';row.style.alignItems='flex-end';row.style.position='relative';row.style.borderBottom='1px solid #111827';sign.appendChild(row);});card.appendChild(sign);}grid.appendChild(card);
     });
   };
   window.generateAndPrintCarrierLabels=async function(){
     const batch=currentCarrierBatch||[];if(!batch.length)return;
     if(typeof window.reserveCarrierBatchInCloud==='function' && !(await window.reserveCarrierBatchInCloud(batch)))return;
     if(typeof window.recordCarrierBatchAsUsed==='function')window.recordCarrierBatchAsUsed();
-    const d=getCarrierDimensions(),off=$('offscreen-canvas'),rendered=[],marginOn=$('cl-margin-enabled')?.checked??true,margin=marginOn?clamp($('cl-print-margin-mm')?.value,0,20):0,border=clamp($('cl-border-width')?.value,0,8),serialBg=$('cl-serial-bg-color')?.value||'#18181b',showPen=$('cl-show-penspace')?.checked??true,hriOn=$('cl-hri-enabled')?.checked!==false,hriPt=clamp($('cl-hri-font-size')?.value,6,30),hriColor=$('cl-hri-color')?.value||'#111827';
+    const d=getCarrierDimensions(),off=$('offscreen-canvas'),rendered=[],marginOn=$('cl-margin-enabled')?.checked??true,margin=marginOn?clamp($('cl-print-margin-mm')?.value,0,20):0,border=clamp($('cl-border-width')?.value,0,8),serialBg=$('cl-serial-bg-color')?.value||'#18181b',showPen=$('cl-show-penspace')?.checked??true,hriOn=$('cl-hri-enabled')?.checked!==false,hriPt=clamp($('cl-hri-font-size')?.value,6,30),hriColor=$('cl-hri-color')?.value||'#111827',penSpaceMm=clamp($('cl-pen-space-mm')?.value,6,40),penFontPt=clamp($('cl-pen-font-pt')?.value,7,22),requestedPenLayout=$('cl-pen-layout')?.value||'auto',penStacked=requestedPenLayout==='stacked'||(requestedPenLayout==='auto'&&d.width<d.height);
     try{
       const api=getCarrierBarcodeApi();
       if(!api)throw new Error('Barcode library is unavailable. Check the internet connection and reload the page.');
       batch.forEach(item=>{api.toCanvas(off,{bcid:'code128',text:String(item.fullCode||item.id||''),scale:4,height:d.width>=d.height?16:20,includetext:false,paddingwidth:16,paddingheight:5,backgroundcolor:'ffffff'});rendered.push({...item,dataUrl:off.toDataURL('image/png')});});
-      const html=rendered.map(item=>`<div class="page"><div class="inner" style="border:${border?border+'px solid #000':'none'};padding:3mm"><div class="top"><strong>${esc(item.client)} — ${esc(item.carrier)}</strong><span>${esc(item.humanDate)} <b style="background:${serialBg};color:#fff;padding:1mm 3mm;border-radius:3px">#${esc(item.serialPadded)}</b></span></div><img class="barcode" src="${item.dataUrl}">${hriOn?`<div class="hri" style="font-size:${hriPt}pt;color:${hriColor}">${esc(item.fullCode)}</div>`:''}${showPen?'<div class="sign"><span>TIME: __________________</span><span>SIGN: __________________</span></div>':''}</div></div>`).join('');
+      const penHtml=showPen?`<div class="sign" style="display:grid;grid-template-columns:${penStacked?'1fr':'1fr 1fr'};gap:${penStacked?'1mm 0':'0 4mm'};min-height:${penSpaceMm*(penStacked?2:1)}mm;font-size:${penFontPt}pt"><div style="display:flex;align-items:flex-end;min-height:${penSpaceMm}mm">TIME:<span style="border-bottom:1.5px solid #111;flex:1;margin-left:2mm;height:1em"></span></div><div style="display:flex;align-items:flex-end;min-height:${penSpaceMm}mm">SIGN:<span style="border-bottom:1.5px solid #111;flex:1;margin-left:2mm;height:1em"></span></div></div>`:'';
+      const html=rendered.map(item=>`<div class="page"><div class="inner" style="border:${border?border+'px solid #000':'none'};padding:3mm"><div class="top"><strong>${esc(item.client)} — ${esc(item.carrier)}</strong><span>${esc(item.humanDate)} <b style="background:${serialBg};color:#fff;padding:1mm 3mm;border-radius:3px">#${esc(item.serialPadded)}</b></span></div><img class="barcode" src="${item.dataUrl}">${hriOn?`<div class="hri" style="font-size:${hriPt}pt;color:${hriColor}">${esc(item.fullCode)}</div>`:''}${penHtml}</div></div>`).join('');
       const orient=d.width>=d.height;
       window.safeOpenPrintWindow(`<!doctype html><html><head><meta charset="utf-8"><style>@page{size:${d.width}mm ${d.height}mm;margin:0}*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif}.page{width:${d.width}mm;height:${d.height}mm;padding:${margin}mm;page-break-after:always;display:flex}.inner{height:100%;width:100%;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}.top{display:flex;align-items:center;justify-content:space-between;gap:3mm;border-bottom:2px solid #111;padding-bottom:2mm;font-weight:900;font-size:${orient?'18pt':'15pt'}}.barcode{display:block;width:100%;max-width:100%;height:auto;max-height:${showPen?'58%':'72%'};object-fit:contain;object-position:center;margin:auto;flex:1 1 auto;min-height:0}.hri{text-align:center;font-family:Arial,sans-serif;font-weight:800;overflow-wrap:anywhere;padding:1mm}.sign{display:flex;justify-content:space-between;gap:4mm;border-top:2px solid #111;padding-top:3mm;font-size:10pt;font-weight:800}</style></head><body>${html}<script>window.onload=function(){setTimeout(function(){window.print()},180)};<\/script></body></html>`);
     }catch(err){console.error(err);notify('Could not prepare carrier labels for printing.');}
@@ -6788,7 +7061,7 @@ FF-DPD02, SKU-505, 40, DOCK-A</textarea>
     const labels={'tab-bulk':'Bulk Scanning','tab-carrier':'Carrier Labels','tab-trailer':'Trailer Shipping','tab-a4note':'Notes','tab-todo':'Tasks'};
     Object.entries(labels).forEach(([id,label])=>{const b=$(id);if(!b)return;const icon=b.querySelector('i');const count=b.querySelector('[id^="nav-"]');b.replaceChildren();if(icon)b.append(icon);b.append(document.createTextNode(' '+label+' '));if(count)b.append(count);b.title=label;});
   }
-  function updateCompactTabClass(){const bulk=!$('view-bulk')?.classList.contains('hidden'),carrier=!$('view-carrier')?.classList.contains('hidden');document.body.classList.toggle('compact-workspace',bulk||carrier);}
+  function updateCompactTabClass(){const bulk=!$('view-bulk')?.classList.contains('hidden'),carrier=!$('view-carrier')?.classList.contains('hidden');document.body.classList.toggle('compact-workspace',bulk||carrier);document.body.classList.toggle('carrier-workspace',carrier);}
   function wrapTabSwitch(){const orig=window.switchTab;if(typeof orig==='function'&&!orig.__compactWrapped){const wrapped=function(){const r=orig.apply(this,arguments);requestAnimationFrame(updateCompactTabClass);return r;};wrapped.__compactWrapped=true;window.switchTab=wrapped;}}
 
   function initialise(){
@@ -6804,6 +7077,689 @@ FF-DPD02, SKU-505, 40, DOCK-A</textarea>
   window.addEventListener('load',()=>{initialise();setTimeout(initialise,350);});
 })();
 </script>
+
+
+<style id="professional-glass-revamp">
+  :root { --glass-line: color-mix(in srgb, var(--border-color) 72%, transparent); }
+  body { background-attachment: fixed; }
+  body > header { background: color-mix(in srgb, var(--bg-card) 82%, transparent) !important; -webkit-backdrop-filter: blur(22px) saturate(155%); backdrop-filter: blur(22px) saturate(155%); border-color:var(--glass-line)!important; box-shadow:0 8px 28px #00000012; }
+  #app-utility-menu > summary, nav button, .theme-card, .theme-elevated, .theme-input, #feedback-floating-panel { -webkit-backdrop-filter: blur(18px) saturate(145%); backdrop-filter: blur(18px) saturate(145%); }
+  nav button { border:1px solid transparent; transition:background .18s ease,border-color .18s ease,transform .18s ease; }
+  nav button:hover { border-color:var(--glass-line); transform:translateY(-1px); }
+  .tasks-beta-pill { display:inline-flex;align-items:center;padding:1px 5px;border-radius:999px;border:1px solid rgba(16,185,129,.38);background:rgba(16,185,129,.13);color:#10b981;font-size:8px;font-weight:900;letter-spacing:.08em;line-height:1.5; }
+  #app-status-summary { flex:1 0 100%;display:flex;flex-wrap:wrap;gap:8px;padding:8px 9px;margin-top:3px;border:1px solid var(--glass-line);border-radius:10px;background:color-mix(in srgb,var(--bg-elevated) 72%,transparent);font:10px ui-monospace,monospace;color:var(--text-muted); }
+  #app-status-summary span { white-space:nowrap; }
+  #app-status-summary .status-brand { font-weight:800;color:var(--text-color); }
+  #app-history-dialog { position:fixed;inset:0;z-index:120;display:none;align-items:center;justify-content:center;padding:18px;background:#02061799;backdrop-filter:blur(8px); }
+  #app-history-dialog.open { display:flex; }
+  #app-history-dialog .history-card { width:min(760px,96vw);max-height:82vh;overflow:auto;border:1px solid var(--glass-line);border-radius:18px;background:var(--bg-card);box-shadow:0 24px 80px #0008;padding:16px; }
+  .app-history-row { display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px;border:1px solid var(--glass-line);border-radius:11px;background:color-mix(in srgb,var(--bg-elevated) 65%,transparent); }
+  .app-history-row + .app-history-row { margin-top:7px; }
+  .app-history-row button,.app-menu-action { border:1px solid var(--glass-line);border-radius:9px;padding:7px 10px;font-size:11px;font-weight:700;background:color-mix(in srgb,var(--bg-elevated) 78%,transparent); }
+  .app-history-row button:hover,.app-menu-action:hover { border-color:#10b981;color:#10b981; }
+  /* Prevent the carrier workspace from clipping its lower controls at normal desktop zoom. */
+  #view-carrier { min-height:0!important; height:auto!important; max-height:none!important; padding-bottom:22px!important; overflow:visible!important; }
+  #view-carrier > div:first-child { min-height:0!important; max-height:none!important; overflow:visible!important; }
+  #carrier-preview-column { min-height:0!important; overflow:visible!important; }
+  #carrier-preview-column > .theme-card { min-height:0!important; overflow:visible!important; }
+  #cl-single-view .canvas-grid { min-height:360px!important; }
+  #view-bulk,#view-trailer,#view-a4note,#view-todo { min-width:0;min-height:0; }
+  #view-bulk .theme-card,#view-carrier .theme-card,#view-trailer .theme-card,#view-a4note .theme-card,#view-todo .theme-card { border-radius:15px; border-color:var(--glass-line); box-shadow:0 8px 26px #0000000d; }
+  #view-trailer > *,#view-a4note > *,#view-todo > * { min-width:0; }
+  #cl-date-font-pt { max-width:100%; }
+  @media(max-width:900px){#view-carrier{grid-template-columns:minmax(0,1fr)!important}#view-carrier > #carrier-resizer{display:none!important}#view-carrier > #carrier-preview-column{grid-column:1!important;grid-row:auto!important}#view-carrier > div:first-child{grid-column:1!important;grid-row:auto!important}.app-history-row{align-items:flex-start;flex-direction:column}}
+  @media(prefers-reduced-transparency:reduce){body>header,nav button,.theme-card,.theme-elevated,.theme-input{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}}
+</style>
+<script id="verified-workflow-enhancements">
+(function(){
+ 'use strict';
+ const $=id=>document.getElementById(id);
+ const read=(k,d)=>{try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(_){return d}};
+ const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(_){return false}};
+ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const HISTORY_KEY='wmsBatchHistoryV1',LAYOUT_KEY='wmsSavedWorkspaceLayoutV1';
+ let history=read(HISTORY_KEY,[]);if(!Array.isArray(history))history=[];
+ function pushHistory(item){history=read(HISTORY_KEY,[]);if(!Array.isArray(history))history=[];history.unshift(item);history=history.slice(0,30);write(HISTORY_KEY,history);}
+ function showNotice(msg){if(typeof window.showToast==='function')window.showToast(msg);else if(typeof window.notify==='function')window.notify(msg);else console.info(msg);}
+ function validateIds(rows,label){
+   const vals=(rows||[]).map(x=>typeof x==='string'?x:String(x?.id??x?.fullCode??'')).map(x=>x.trim()).filter(Boolean);
+   const counts=new Map();vals.forEach(v=>counts.set(v.toUpperCase(),(counts.get(v.toUpperCase())||0)+1));
+   const duplicates=[...counts.entries()].filter(([,n])=>n>1).map(([id,n])=>`${id} (${n}×)`);
+   const invalid=vals.filter(v=>!/^[\p{L}\p{N}][\p{L}\p{N} ._\/-]*$/u.test(v));
+   const missing=(rows||[]).filter(x=>typeof x==='string'?!x.trim():!(String(x?.id??x?.fullCode??'').trim())).length;
+   if(!duplicates.length&&!invalid.length&&!missing)return true;
+   const lines=[`${label} pre-print check`, '',`Missing IDs: ${missing}`,`Duplicate IDs: ${duplicates.length}`,`Invalid IDs: ${invalid.length}`];
+   if(duplicates.length)lines.push('',`Duplicates: ${duplicates.slice(0,12).join(', ')}`);
+   if(invalid.length)lines.push('',`Invalid: ${invalid.slice(0,12).join(', ')}`);
+   lines.push('', 'Choose OK to print anyway, or Cancel to return and correct the list.');
+   return window.confirm(lines.join('\n'));
+ }
+ function ensureStatusInMenu(){
+   const menu=$('app-utility-menu')?.querySelector('.utility-menu-content');if(!menu)return false;
+   let box=$('app-status-summary');if(!box){box=document.createElement('div');box.id='app-status-summary';box.innerHTML='<span class="status-brand">BARCODE GENERATOR // SHASH</span><span id="ui-cloud-timestamp">Cloud: —</span><span id="ui-json-backup-timestamp">JSON Backup: —</span>';menu.appendChild(box);}
+   const cloud=$('ui-cloud-timestamp'),backup=$('ui-json-backup-timestamp');
+   if(cloud&&cloud.parentElement!==box)box.appendChild(cloud);
+   if(backup&&backup.parentElement!==box)box.appendChild(backup);
+   try{const lastCloud=localStorage.getItem('wmsLastCloudSyncTsV1');if(cloud&&lastCloud&&!/^Cloud \(/.test(cloud.textContent))cloud.textContent=`Cloud (${ $('cloud-sync-lbl')?.textContent||'Last synced' }): ${lastCloud}`;const lastBackup=localStorage.getItem('wmsLastJsonBackupTsV1');if(backup&&lastBackup&&backup.textContent==='JSON Backup: —')backup.textContent=`JSON Backup: ${lastBackup}`;}catch(_){}
+   return true;
+ }
+ function addMenuActions(){
+   const menu=$('app-utility-menu')?.querySelector('.utility-menu-content');if(!menu||$('app-batch-history-button'))return;
+   const historyBtn=document.createElement('button');historyBtn.id='app-batch-history-button';historyBtn.className='app-menu-action';historyBtn.type='button';historyBtn.textContent='Batch history & reprint';historyBtn.onclick=openHistory;menu.appendChild(historyBtn);
+   const layoutBtn=document.createElement('button');layoutBtn.id='app-save-layout-button';layoutBtn.className='app-menu-action';layoutBtn.type='button';layoutBtn.textContent='Save workspace layout';layoutBtn.onclick=()=>{saveLayout();showNotice('Workspace layout saved.');};menu.appendChild(layoutBtn);
+   const resetBtn=document.createElement('button');resetBtn.className='app-menu-action';resetBtn.type='button';resetBtn.textContent='Reset workspace layout';resetBtn.onclick=()=>{if(!confirm('Reset saved panel sizes to the default layout?'))return;localStorage.removeItem(LAYOUT_KEY);restoreLayout(true);showNotice('Workspace layout reset.');};menu.appendChild(resetBtn);
+   const keys=document.createElement('button');keys.className='app-menu-action';keys.type='button';keys.textContent='Keyboard scanning shortcuts';keys.onclick=()=>alert('Bulk Scanning shortcuts (when not typing in a field):\n← / J: Previous ID\n→ / K: Next ID\nSpace / Enter / S: Mark current ID scanned\nHome: First ID\nEnd: Last ID');menu.appendChild(keys);
+ }
+ function ensureHistoryDialog(){if($('app-history-dialog'))return;const d=document.createElement('div');d.id='app-history-dialog';d.innerHTML='<div class="history-card"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px"><div><div style="font-size:15px;font-weight:900">Batch history</div><div style="font-size:11px;opacity:.7">Restore a previous queue or reprint a saved carrier run</div></div><button type="button" id="app-history-close" class="app-menu-action">Close ✕</button></div><div id="app-history-list"></div></div>';document.body.appendChild(d);$('app-history-close').onclick=()=>d.classList.remove('open');d.addEventListener('click',e=>{if(e.target===d)d.classList.remove('open')});}
+ function openHistory(){ensureHistoryDialog();$('app-utility-menu')?.removeAttribute('open');renderHistory();$('app-history-dialog').classList.add('open');}
+ function renderHistory(){const box=$('app-history-list');if(!box)return;history=read(HISTORY_KEY,[]);if(!history.length){box.innerHTML='<div style="padding:22px;text-align:center;opacity:.65;font-size:12px">No batches saved yet. Printed or loaded batches will appear here.</div>';return;}box.innerHTML=history.map((h,i)=>`<div class="app-history-row"><div style="min-width:0"><div style="font-weight:800;font-size:12px">${esc(h.type==='carrier'?'Carrier run':'Bulk queue')} · ${Number(h.count)||0} IDs</div><div style="font-size:10px;opacity:.65">${esc(new Date(h.time).toLocaleString())}${h.label?` · ${esc(h.label)}`:''}</div><div style="font-size:10px;opacity:.7;max-width:440px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc((h.ids||[]).slice(0,5).join(', '))}${(h.ids||[]).length>5?' …':''}</div></div><div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" data-history-load="${i}">Restore</button><button type="button" data-history-print="${i}">Reprint</button></div></div>`).join('');box.querySelectorAll('[data-history-load]').forEach(b=>b.onclick=()=>restoreHistory(Number(b.dataset.historyLoad),false));box.querySelectorAll('[data-history-print]').forEach(b=>b.onclick=()=>restoreHistory(Number(b.dataset.historyPrint),true));}
+ function restoreHistory(index,reprint){const h=history[index];if(!h)return;if(h.type==='carrier'){
+   if(!Array.isArray(h.items)||!h.items.length)return showNotice('This saved carrier run has no printable label data.');
+   try{if(typeof window.switchTab==='function')window.switchTab('carrier');currentCarrierBatch=h.items.map(x=>({...x}));if(typeof window.updateCarrierPreview==='function')window.updateCarrierPreview(true);$('app-history-dialog')?.classList.remove('open');if(reprint){const reserve=window.reserveCarrierBatchInCloud,record=window.recordCarrierBatchAsUsed;window.reserveCarrierBatchInCloud=async()=>true;window.recordCarrierBatchAsUsed=()=>{};window.__historyReprint=true;Promise.resolve(window.generateAndPrintCarrierLabels()).finally(()=>{window.reserveCarrierBatchInCloud=reserve;window.recordCarrierBatchAsUsed=record;window.__historyReprint=false;});}else showNotice('Carrier run restored to preview.');}catch(e){console.error(e);showNotice('Could not restore this carrier run.');}
+ }else{
+   const ta=$('batch-input');if(!ta)return;ta.value=h.text||((h.ids||[]).join('\n'));if(typeof window.loadBulkDeck==='function')window.loadBulkDeck(false);if(typeof window.switchTab==='function')window.switchTab('bulk');$('app-history-dialog')?.classList.remove('open');if(reprint&&typeof window.printBatchSheet==='function')window.printBatchSheet();else showNotice('Previous queue restored.');
+ }}
+ function saveLayout(){const ids=['view-bulk','bulk-split-wrapper','view-carrier','view-trailer','view-a4note','view-todo'];const bulk=$('view-bulk'),carrier=$('view-carrier'),queue=$('bulk-left-queue');const state={vars:{bulkFeeder:bulk?.style.getPropertyValue('--bulk-feeder-width')||'',carrierSettings:carrier?.style.getPropertyValue('--carrier-settings-width')||''},scroll:{},queue:{width:queue?.style.width||'',height:queue?.style.height||''}};ids.forEach(id=>{const el=$(id);if(el)state.scroll[id]=el.scrollTop;});write(LAYOUT_KEY,state);}
+ function restoreLayout(reset=false){const bulk=$('view-bulk'),carrier=$('view-carrier'),queue=$('bulk-left-queue');if(reset){bulk?.style.removeProperty('--bulk-feeder-width');carrier?.style.removeProperty('--carrier-settings-width');if(queue){queue.style.removeProperty('width');queue.style.removeProperty('height');}return;}const state=read(LAYOUT_KEY,null);if(!state)return;if(state.vars?.bulkFeeder)bulk?.style.setProperty('--bulk-feeder-width',state.vars.bulkFeeder);if(state.vars?.carrierSettings)carrier?.style.setProperty('--carrier-settings-width',state.vars.carrierSettings);if(queue){if(state.queue?.width)queue.style.width=state.queue.width;if(state.queue?.height)queue.style.height=state.queue.height;}Object.entries(state.scroll||{}).forEach(([id,v])=>{const el=$(id);if(el)el.scrollTop=v;});}
+ function wireLayoutPersistence(){['bulk-resizer','bulk-feeder-resizer','carrier-resizer'].forEach(id=>{const el=$(id);if(!el||el.dataset.layoutPersist)return;el.dataset.layoutPersist='1';['pointerup','pointercancel','mouseup','touchend'].forEach(ev=>el.addEventListener(ev,()=>setTimeout(saveLayout,80)));});}
+ function saveBulkHistory(){try{const ta=$('batch-input');if(!ta||!ta.value.trim())return;const ids=(typeof bulkRecords!=='undefined'?bulkRecords:[]).map(r=>r.id);if(!ids.length)return;pushHistory({type:'bulk',time:new Date().toISOString(),count:ids.length,ids,text:ta.value});}catch(e){console.warn('Bulk history save skipped',e);}}
+ function installPrintGuards(){
+   if(typeof window.printRoutingBatch==='function'&&!window.printRoutingBatch.__guarded){const original=window.printRoutingBatch;const wrapped=function(records){const list=Array.isArray(records)?records:[];let checkRows=list.map(x=>({id:x?.id??''}));const raw=$('batch-input')?.value||'';if(raw.trim()&&typeof window.parseDynamicRow==='function'){checkRows=raw.split(/\r?\n/).map(line=>line.trim()).filter(Boolean).map(line=>{try{const parsed=window.parseDynamicRow(line);return {id:parsed?.id||''};}catch(_){return {id:''};}});}if(!validateIds(checkRows,'Bulk labels'))return;pushHistory({type:'bulk',time:new Date().toISOString(),count:list.length,ids:list.map(x=>x.id),text:raw||list.map(x=>x.id).join('\n')});return original.apply(this,arguments)};wrapped.__guarded=true;window.printRoutingBatch=wrapped;}
+   if(typeof window.generateAndPrintCarrierLabels==='function'&&!window.generateAndPrintCarrierLabels.__guarded){const original=window.generateAndPrintCarrierLabels;const wrapped=async function(){const items=typeof currentCarrierBatch!=='undefined'?currentCarrierBatch:[];if(!items?.length)return;const validationItems=items.filter(x=>!x?.copyIndex||Number(x.copyIndex)===1);if(!validateIds(validationItems.map(x=>x?.fullCode??x?.id??''),'Carrier labels'))return; if(!window.__historyReprint)pushHistory({type:'carrier',time:new Date().toISOString(),count:items.length,ids:items.map(x=>x.fullCode||x.id),items:items.map(x=>({...x})),label:`${items[0]?.client||''} / ${items[0]?.carrier||''}`});return original.apply(this,arguments)};wrapped.__guarded=true;window.generateAndPrintCarrierLabels=wrapped;}
+ }
+ function installBulkHistoryCapture(){if(typeof window.loadBulkDeck!=='function'||window.loadBulkDeck.__historyCapture)return;const orig=window.loadBulkDeck;const wrapped=function(){const result=orig.apply(this,arguments);saveBulkHistory();return result};wrapped.__historyCapture=true;window.loadBulkDeck=wrapped;}
+ function installCarrierDateControls(){
+   const fmt=window.formatHumanDate;if(typeof fmt==='function'&&!fmt.__extendedFormats){const f=function(iso,style){if(!iso||String(iso).length<10)return fmt.call(this,iso,style);const y=String(iso).slice(0,4),yy=y.slice(2),m=String(iso).slice(5,7),d=String(iso).slice(8,10);if(style==='YYYY-MM-DD')return `${y}-${m}-${d}`;if(style==='DD-MM-YY')return `${d}-${m}-${yy}`;if(style==='MM/DD/YYYY')return `${m}/${d}/${y}`;if(style==='DD MMM YYYY')return `${d} ${['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'][Number(m)-1]} ${y}`;return fmt.call(this,iso,style)};f.__extendedFormats=true;window.formatHumanDate=f;}
+   const tasks=$('tab-todo');if(tasks&&!tasks.querySelector('.tasks-beta-pill')){const badge=document.createElement('span');badge.className='tasks-beta-pill';badge.textContent='BETA';tasks.appendChild(badge);}
+   const style=$('cl-date-style');if(style){[['YYYY-MM-DD','2026-11-30'],['DD-MM-YY','30-11-26'],['MM/DD/YYYY','11/30/2026'],['DD MMM YYYY','30 NOV 2026']].forEach(([v,t])=>{if(![...style.options].some(o=>o.value===v)){const o=document.createElement('option');o.value=v;o.textContent=t;style.appendChild(o);}});}
+   const dateFont=$('cl-date-font-pt');if(dateFont&&!dateFont.dataset.ready){dateFont.dataset.ready='1';dateFont.value=String(read('wmsCarrierDateFontPtV1',10));dateFont.addEventListener('change',()=>{write('wmsCarrierDateFontPtV1',Math.max(6,Math.min(24,Number(dateFont.value)||10)));if(typeof window.renderSelectedCarrierMockup==='function')window.renderSelectedCarrierMockup();});}
+   const get=window.getCarrierDefaultsFromUi;if(typeof get==='function'&&!get.__dateFont){const w=function(){return {...get.apply(this,arguments),dateFontPt:Number($('cl-date-font-pt')?.value)||10}};w.__dateFont=true;window.getCarrierDefaultsFromUi=w;}
+   const apply=window.applyCarrierDefaults;if(typeof apply==='function'&&!apply.__dateFont){const w=function(d){const r=apply.apply(this,arguments);if($('cl-date-font-pt'))$('cl-date-font-pt').value=String(Math.max(6,Math.min(24,Number(d?.dateFontPt)||10)));if(typeof window.renderSelectedCarrierMockup==='function')window.renderSelectedCarrierMockup();return r};w.__dateFont=true;window.applyCarrierDefaults=w;}
+   if(typeof window.renderSelectedCarrierMockup==='function'&&!window.renderSelectedCarrierMockup.__dateFont){const orig=window.renderSelectedCarrierMockup;const w=function(){const r=orig.apply(this,arguments);const box=$('cl-mockup-box');if(box){const header=box.firstElementChild;const date=header?.querySelector('div:last-child span');if(date)date.style.fontSize=`${Math.max(6,Math.min(24,Number($('cl-date-font-pt')?.value)||10))}pt`;const sign=box.lastElementChild;if(sign&&sign.children?.length>=2){const stacked=getComputedStyle(sign).gridTemplateColumns.split(' ').length===1;if(!stacked){sign.children[0].style.borderRight='1px solid #111827';sign.children[0].style.paddingRight='7px';sign.children[1].style.paddingLeft='7px';}}}return r};w.__dateFont=true;window.renderSelectedCarrierMockup=w;}
+   if(typeof window.generateAndPrintCarrierLabels==='function'&&!window.generateAndPrintCarrierLabels.__datePrint){const prev=window.generateAndPrintCarrierLabels;const w=async function(){const safe=window.safeOpenPrintWindow;const pt=Math.max(6,Math.min(24,Number($('cl-date-font-pt')?.value)||10));if(typeof safe==='function'){window.safeOpenPrintWindow=function(html){let out=String(html);out=out.replace(/<span>([^<]*?) <b style=/,`<span style="font-size:${pt}pt">$1 <b style=`);const stacked=($('cl-pen-layout')?.value==='stacked')||($('cl-pen-layout')?.value==='auto'&&getCarrierDimensions().width<getCarrierDimensions().height);if(!stacked){out=out.replace(/(<div style="display:flex;align-items:flex-end;min-height:[^"]+mm)(?=">TIME:)/,'$1;border-right:1px solid #111;padding-right:2mm');out=out.replace(/(<div style="display:flex;align-items:flex-end;min-height:[^"]+mm)(?=">SIGN:)/,'$1;padding-left:2mm');}return safe.call(this,out);};}try{return await prev.apply(this,arguments)}finally{if(typeof safe==='function')window.safeOpenPrintWindow=safe;}};w.__datePrint=true;window.generateAndPrintCarrierLabels=w;}
+   if(typeof window.updateCarrierPreview==='function')window.updateCarrierPreview(true);
+ }
+ function keyboardShortcuts(){document.addEventListener('keydown',e=>{if(typeof currentActiveTab==='undefined'||currentActiveTab!=='bulk')return;const t=e.target;if(t&&(t.isContentEditable||/INPUT|TEXTAREA|SELECT|BUTTON/.test(t.tagName)))return;if(e.altKey||e.ctrlKey||e.metaKey)return;let handled=true;switch(e.key){case'ArrowLeft':case'j':case'J':if(typeof window.stepDeck==='function')window.stepDeck(-1);else if(typeof stepDeck==='function')stepDeck(-1);break;case'ArrowRight':case'k':case'K':if(typeof stepDeck==='function')stepDeck(1);break;case' ':case'Enter':case's':case'S':if(typeof markCurrentScanned==='function')markCurrentScanned();break;case'Home':if(typeof bulkRecords!=='undefined'&&bulkRecords.length){currentDeckIndex=0;renderCurrentDeckSlide();}break;case'End':if(typeof bulkRecords!=='undefined'&&bulkRecords.length){currentDeckIndex=bulkRecords.length-1;renderCurrentDeckSlide();}break;default:handled=false;}if(handled){e.preventDefault();e.stopPropagation();}});}
+ function init(){ensureStatusInMenu();addMenuActions();ensureHistoryDialog();restoreLayout();wireLayoutPersistence();installPrintGuards();installBulkHistoryCapture();installCarrierDateControls();keyboardShortcuts();}
+ document.addEventListener('DOMContentLoaded',()=>{init();setTimeout(init,250);setTimeout(init,900);});
+ window.addEventListener('load',()=>{init();setTimeout(init,500);});
+})();
+</script>
+
+<script id="carrier-toolbar-rebuild-v3">
+(function(){
+  function wrapControl(el){
+    if(!el) return null;
+    let node = el.matches('label,details,button,span') ? el : (el.closest('label') || el.parentElement);
+    if(node) node.classList.add('carrier-control-chip');
+    return node;
+  }
+  function installCarrierToolbar(){
+    const card = document.querySelector('#carrier-preview-column > .theme-card');
+    const header = card?.firstElementChild;
+    if(!header || header.dataset.toolbarV3 === '1' || header.children.length < 2) return;
+    const groups = [...header.children];
+    const viewGroup = groups[0];
+    const oldTools = groups[1];
+    const get = id => document.getElementById(id);
+    const primary = document.createElement('div'); primary.className='carrier-toolbar-primary';
+    const viewArea = document.createElement('div'); viewArea.className='carrier-toolbar-settings';
+    const primarySettings = document.createElement('div'); primarySettings.className='carrier-toolbar-settings';
+    viewArea.append(viewGroup);
+    const addPrimary = id => { const node=wrapControl(get(id)); if(node && node.parentElement===oldTools) primarySettings.append(node); };
+    addPrimary('cl-serial-size'); addPrimary('cl-bar-height-custom');
+    const orient = get('cl-orient-badge');
+    if(orient && orient.parentElement===viewGroup) viewArea.append(orient);
+    primary.append(viewArea,primarySettings);
+
+    const secondary = document.createElement('div'); secondary.className='carrier-toolbar-secondary';
+    const secondaryControls = document.createElement('div'); secondaryControls.className='carrier-toolbar-settings';
+    const actions = document.createElement('div'); actions.className='carrier-toolbar-actions';
+    ['cl-hri-enabled','cl-show-penspace'].forEach(addSecondary);
+    function addSecondary(id){ const node=wrapControl(get(id)); if(node && node.parentElement===oldTools) secondaryControls.append(node); }
+
+    const advanced = document.createElement('details'); advanced.className='carrier-advanced-details';
+    advanced.innerHTML='<summary>More label settings</summary><div class="carrier-advanced-panel"></div>';
+    const panel=advanced.querySelector('.carrier-advanced-panel');
+    const addAdvanced = (id,kind='control') => {
+      const el=get(id); if(!el) return;
+      const node=wrapControl(el);
+      if(node && (node.parentElement===oldTools || node.parentElement===panel)) panel.append(node);
+    };
+    ['cl-hri-font-size','cl-hri-color'].forEach(id=>addAdvanced(id));
+    addAdvanced('cl-label-layout-controls','details');
+    addAdvanced('cl-serial-bg-color');
+    addAdvanced('cl-margin-enabled');
+    addAdvanced('cl-border-width');
+    const save=oldTools.querySelector('button[onclick="saveCarrierDefaults()"]');
+    const reset=oldTools.querySelector('button[onclick="resetCarrierDefaults()"]');
+    if(save){save.classList.add('carrier-control-chip');panel.append(save);}
+    if(reset){reset.classList.add('carrier-control-chip');panel.append(reset);}
+
+    const print=oldTools.querySelector('button[onclick="showCarrierPrintLayoutPreview()"]');
+    const badge=get('cl-range-badge');
+    if(print){print.classList.add('carrier-toolbar-print');actions.append(print);}
+    if(badge){badge.classList.add('carrier-control-chip');actions.append(badge);}
+    actions.append(advanced);
+    secondary.append(secondaryControls,actions);
+    header.replaceChildren(primary,secondary);
+    header.classList.add('carrier-preview-toolbar');
+    header.dataset.toolbarV3='1';
+  }
+  function start(){
+    installCarrierToolbar();
+    const client=document.getElementById('cl-client-preset');
+    const carrier=document.getElementById('cl-carrier-preset');
+    if(client && carrier){
+      if(typeof window.renderClientCarrierPresets==='function') window.renderClientCarrierPresets();
+    }
+  }
+  document.addEventListener('DOMContentLoaded',start);
+  window.addEventListener('load',()=>{start();setTimeout(start,250);});
+  const observer=new MutationObserver(()=>installCarrierToolbar());
+  document.addEventListener('DOMContentLoaded',()=>{
+    const p=document.getElementById('carrier-preview-column');
+    if(p) observer.observe(p,{childList:true,subtree:false});
+  });
+})();
+</script>
+
+
+<style id="carrier-tab-polish-v3">
+  /* Use a little more of the working width for the preview, without squeezing controls. */
+  body.carrier-workspace #view-carrier {
+    grid-template-columns:minmax(300px,var(--carrier-settings-width,36%)) 14px minmax(0,1fr) !important;
+    gap:10px !important;
+  }
+  body.carrier-workspace #view-carrier > div:first-child > .theme-card {
+    padding:12px !important;
+    gap:9px !important;
+  }
+  body.carrier-workspace #view-carrier > div:first-child > .theme-card > .p-3,
+  body.carrier-workspace #view-carrier > div:first-child > .theme-card > .p-4 {
+    padding:9px !important;
+  }
+
+  /* One-line client and carrier pickers: descriptor, preset, and code. */
+  .carrier-preset-card { background:color-mix(in srgb,var(--bg-elevated) 55%,transparent); }
+  .carrier-preset-row {
+    display:grid;
+    grid-template-columns:66px minmax(0,1.55fr) minmax(76px,.72fr);
+    align-items:center;
+    gap:8px;
+    min-width:0;
+  }
+  .carrier-preset-heading {
+    margin:0 !important;
+    font-size:10px !important;
+    font-weight:800;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    color:var(--text-muted);
+    white-space:nowrap;
+  }
+  .carrier-preset-select,.carrier-preset-code { width:100%; min-width:0; height:36px; }
+  .carrier-preset-select { overflow:hidden; text-overflow:ellipsis; }
+  .carrier-preset-code { text-align:center; }
+
+  /* Modern, two-level preview toolbar. Frequent controls stay visible; fine tuning is tucked away. */
+  #carrier-preview-column > .theme-card > .carrier-preview-toolbar {
+    display:flex !important;
+    flex-direction:column !important;
+    align-items:stretch !important;
+    gap:9px !important;
+    padding:11px 14px !important;
+    background:linear-gradient(135deg,color-mix(in srgb,var(--bg-card) 96%,#10b981 4%),var(--bg-card));
+    border-bottom:1px solid var(--glass-line,var(--border-color)) !important;
+  }
+  .carrier-toolbar-primary,.carrier-toolbar-secondary {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:8px;
+    min-width:0;
+  }
+  .carrier-toolbar-primary { padding-bottom:8px; border-bottom:1px solid var(--glass-line,var(--border-color)); }
+  .carrier-toolbar-settings,.carrier-toolbar-actions { display:flex; align-items:center; flex-wrap:wrap; gap:7px; min-width:0; }
+  .carrier-preview-toolbar .carrier-control-chip {
+    display:inline-flex !important;
+    align-items:center;
+    gap:6px;
+    min-height:31px;
+    padding:4px 8px !important;
+    border-radius:9px !important;
+    border:1px solid var(--glass-line,var(--border-color)) !important;
+    background:color-mix(in srgb,var(--bg-elevated) 76%,transparent) !important;
+    color:var(--text-main);
+    font-size:10px !important;
+    line-height:1.2;
+    white-space:nowrap;
+  }
+  .carrier-preview-toolbar .carrier-control-chip select,
+  .carrier-preview-toolbar .carrier-control-chip input { font-size:10px !important; }
+  .carrier-preview-toolbar .carrier-control-chip input[type="checkbox"] { width:14px; height:14px; accent-color:#059669; }
+  .carrier-preview-toolbar .carrier-control-chip button { min-height:20px !important; }
+  .carrier-preview-toolbar #btn-cl-view-single,
+  .carrier-preview-toolbar #btn-cl-view-grid { min-height:29px !important; padding:6px 10px !important; border-radius:7px !important; }
+  .carrier-preview-toolbar #cl-orient-badge { padding:6px 9px !important; border-radius:8px !important; }
+  .carrier-preview-toolbar .carrier-toolbar-print {
+    min-height:31px !important;
+    padding:6px 11px !important;
+    border-radius:9px !important;
+    background:linear-gradient(135deg,#059669,#047857) !important;
+    color:white !important;
+    border:1px solid #059669 !important;
+    font-weight:800 !important;
+  }
+  .carrier-advanced-details { position:relative; }
+  .carrier-advanced-details > summary {
+    list-style:none;
+    cursor:pointer;
+    user-select:none;
+    min-height:31px;
+    display:inline-flex;
+    align-items:center;
+    padding:6px 10px;
+    border-radius:9px;
+    border:1px solid var(--glass-line,var(--border-color));
+    background:color-mix(in srgb,var(--bg-elevated) 76%,transparent);
+    color:var(--text-main);
+    font-size:10px;
+    font-weight:800;
+    white-space:nowrap;
+  }
+  .carrier-advanced-details > summary::-webkit-details-marker { display:none; }
+  .carrier-advanced-details > summary::after { content:'⌄'; margin-left:7px; color:#059669; font-size:13px; }
+  .carrier-advanced-details[open] > summary::after { content:'⌃'; }
+  .carrier-advanced-panel {
+    position:absolute;
+    z-index:80;
+    top:calc(100% + 8px);
+    right:0;
+    width:min(680px,88vw);
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    gap:8px;
+    padding:12px;
+    border:1px solid var(--glass-line,var(--border-color));
+    border-radius:14px;
+    background:var(--bg-card);
+    box-shadow:0 18px 50px #0003;
+  }
+  .carrier-advanced-panel .carrier-control-chip { max-width:100%; }
+  .carrier-advanced-panel #cl-label-layout-controls { position:relative; }
+  .carrier-advanced-panel #cl-label-layout-controls[open] .cl-layout-popover { z-index:90; }
+
+  /* Preview starts at the top and uses the formerly empty canvas efficiently. */
+  #cl-single-view {
+    display:grid !important;
+    grid-template-columns:minmax(0,2.35fr) minmax(220px,.85fr) !important;
+    min-height:0 !important;
+    flex:1 1 auto !important;
+    align-items:stretch !important;
+  }
+  #cl-single-view > div:first-child {
+    grid-column:1 !important;
+    display:flex !important;
+    align-items:flex-start !important;
+    justify-content:flex-start !important;
+    min-height:460px !important;
+    height:100% !important;
+    overflow:visible !important;
+    padding:14px 16px 20px !important;
+  }
+  #cl-single-view > div:last-child {
+    grid-column:2 !important;
+    max-height:none !important;
+    min-height:460px !important;
+    height:100% !important;
+    overflow:hidden !important;
+  }
+  #cl-generated-list { min-height:0; overflow-y:auto; }
+  #cl-mockup-box {
+    max-width:100% !important;
+    min-width:0 !important;
+    flex:0 1 auto !important;
+    margin:0 auto 0 0 !important;
+    align-self:flex-start !important;
+  }
+  #cl-preview-canvas { display:block; max-width:100%; height:auto; }
+
+  @media(max-width:1050px) {
+    body.carrier-workspace #view-carrier { grid-template-columns:minmax(280px,var(--carrier-settings-width,40%)) 12px minmax(0,1fr) !important; }
+    #cl-single-view { grid-template-columns:minmax(0,1.7fr) minmax(190px,.8fr) !important; }
+    .carrier-preset-row { grid-template-columns:58px minmax(0,1fr) minmax(68px,.6fr); gap:6px; }
+  }
+  @media(max-width:900px) {
+    .carrier-preset-row { grid-template-columns:64px minmax(0,1fr) minmax(80px,.62fr); }
+    #cl-single-view { grid-template-columns:minmax(0,1fr) !important; }
+    #cl-single-view > div:first-child { grid-column:1 !important; min-height:0 !important; height:auto !important; }
+    #cl-single-view > div:last-child { grid-column:1 !important; min-height:260px !important; height:320px !important; }
+    .carrier-advanced-panel { position:fixed; top:auto; right:12px; left:12px; bottom:16px; width:auto; max-height:70vh; overflow:auto; }
+  }
+  @media(max-width:560px) {
+    .carrier-preset-row { grid-template-columns:52px minmax(0,1fr) 76px; gap:5px; }
+    .carrier-preset-heading { font-size:9px !important; }
+    .carrier-toolbar-primary,.carrier-toolbar-secondary { justify-content:flex-start; }
+  }
+</style>
+
+
+<style id="carrier-fit-ribbon-v4">
+  /* Match Bulk Scanning's viewport-fitted workspace, while keeping the
+     carrier settings and print queue independently scrollable. */
+  body.carrier-workspace main {
+    width:100% !important;
+    max-width:100vw !important;
+    height:calc(100vh - 76px) !important;
+    max-height:calc(100vh - 76px) !important;
+    min-height:0 !important;
+    overflow:hidden !important;
+    margin:0 !important;
+    padding:8px 12px 12px !important;
+    box-sizing:border-box !important;
+  }
+  body.carrier-workspace #view-carrier {
+    display:grid !important;
+    grid-template-columns:minmax(300px,var(--carrier-settings-width,36%)) 14px minmax(0,1fr) !important;
+    grid-template-rows:minmax(0,1fr) !important;
+    align-items:stretch !important;
+    gap:10px !important;
+    width:100% !important;
+    height:100% !important;
+    max-height:100% !important;
+    min-height:0 !important;
+    margin:0 !important;
+    padding:0 !important;
+    overflow:hidden !important;
+  }
+  body.carrier-workspace #view-carrier > div:first-child {
+    grid-column:1 !important;
+    grid-row:1 !important;
+    display:flex !important;
+    flex-direction:column !important;
+    align-items:stretch !important;
+    gap:12px !important;
+    width:auto !important;
+    height:100% !important;
+    max-height:100% !important;
+    min-width:0 !important;
+    min-height:0 !important;
+    overflow-x:hidden !important;
+    overflow-y:auto !important;
+    padding:0 7px 8px 0 !important;
+    box-sizing:border-box !important;
+  }
+  body.carrier-workspace #view-carrier > div:first-child > .theme-card {
+    flex:0 0 auto !important;
+    width:100% !important;
+    min-width:0 !important;
+    margin:0 !important;
+  }
+  body.carrier-workspace #view-carrier > #carrier-resizer {
+    grid-column:2 !important;
+    grid-row:1 !important;
+    display:flex !important;
+    align-self:stretch !important;
+    width:14px !important;
+    height:100% !important;
+    min-height:0 !important;
+    overflow:hidden !important;
+  }
+  body.carrier-workspace #view-carrier > #carrier-preview-column {
+    grid-column:3 !important;
+    grid-row:1 !important;
+    display:flex !important;
+    flex-direction:column !important;
+    width:auto !important;
+    height:100% !important;
+    max-height:100% !important;
+    min-width:0 !important;
+    min-height:0 !important;
+    overflow:hidden !important;
+    padding:0 !important;
+    gap:0 !important;
+  }
+  body.carrier-workspace #carrier-preview-column > .theme-card {
+    display:flex !important;
+    flex:1 1 0% !important;
+    flex-direction:column !important;
+    width:100% !important;
+    height:100% !important;
+    max-height:100% !important;
+    min-height:0 !important;
+    overflow:hidden !important;
+  }
+
+  /* Larger, calmer two-row ribbon: clear grouping, stronger controls and a
+     prominent print action. Its added height creates breathing room above
+     the label without wasting any of the viewport. */
+  body.carrier-workspace .carrier-preview-toolbar {
+    display:flex !important;
+    flex:0 0 auto !important;
+    flex-direction:column !important;
+    align-items:stretch !important;
+    gap:14px !important;
+    padding:18px 20px !important;
+    border-bottom:1px solid var(--glass-line,var(--border-color)) !important;
+    background:linear-gradient(115deg,
+      color-mix(in srgb,var(--bg-card) 93%,#10b981 7%),
+      color-mix(in srgb,var(--bg-card) 98%,transparent)) !important;
+  }
+  body.carrier-workspace .carrier-toolbar-primary,
+  body.carrier-workspace .carrier-toolbar-secondary {
+    display:flex !important;
+    flex:0 0 auto !important;
+    align-items:center !important;
+    justify-content:space-between !important;
+    flex-wrap:nowrap !important;
+    gap:12px !important;
+    min-width:0 !important;
+    min-height:52px !important;
+  }
+  body.carrier-workspace .carrier-toolbar-primary {
+    padding-bottom:12px !important;
+    border-bottom:1px solid var(--glass-line,var(--border-color)) !important;
+  }
+  body.carrier-workspace .carrier-toolbar-settings,
+  body.carrier-workspace .carrier-toolbar-actions {
+    display:flex !important;
+    align-items:center !important;
+    justify-content:flex-start !important;
+    flex-wrap:nowrap !important;
+    gap:9px !important;
+    min-width:0 !important;
+  }
+  body.carrier-workspace .carrier-toolbar-actions { justify-content:flex-end !important; }
+  body.carrier-workspace .carrier-preview-toolbar .carrier-control-chip {
+    display:inline-flex !important;
+    align-items:center !important;
+    gap:8px !important;
+    min-height:44px !important;
+    padding:8px 12px !important;
+    border-radius:10px !important;
+    font-size:11px !important;
+    line-height:1.2 !important;
+    white-space:nowrap !important;
+  }
+  body.carrier-workspace .carrier-preview-toolbar .carrier-control-chip select,
+  body.carrier-workspace .carrier-preview-toolbar .carrier-control-chip input:not([type="checkbox"]) {
+    min-height:29px !important;
+    font-size:11px !important;
+  }
+  body.carrier-workspace .carrier-preview-toolbar .carrier-control-chip input[type="checkbox"] {
+    width:16px !important;
+    height:16px !important;
+    accent-color:#059669;
+  }
+  body.carrier-workspace .carrier-preview-toolbar #btn-cl-view-single,
+  body.carrier-workspace .carrier-preview-toolbar #btn-cl-view-grid {
+    min-height:35px !important;
+    padding:8px 12px !important;
+    border-radius:9px !important;
+    font-size:11px !important;
+  }
+  body.carrier-workspace .carrier-preview-toolbar #cl-orient-badge {
+    min-height:35px !important;
+    padding:8px 12px !important;
+    border-radius:9px !important;
+    font-size:10px !important;
+  }
+  body.carrier-workspace .carrier-preview-toolbar .carrier-toolbar-print {
+    min-height:48px !important;
+    padding:10px 20px !important;
+    border-radius:11px !important;
+    font-size:14px !important;
+    letter-spacing:.01em !important;
+    box-shadow:0 5px 14px rgba(5,150,105,.18) !important;
+  }
+  body.carrier-workspace .carrier-advanced-details > summary {
+    min-height:44px !important;
+    padding:9px 14px !important;
+    border-radius:10px !important;
+    font-size:11px !important;
+  }
+  body.carrier-workspace .carrier-toolbar-actions #cl-range-badge {
+    min-height:36px !important;
+    max-width:clamp(150px,19vw,260px) !important;
+    overflow:hidden !important;
+    text-overflow:ellipsis !important;
+  }
+
+  /* Fill the space below the ribbon. Put the label a little lower and keep
+     the entire preview and print queue visible at initial tab opening. */
+  body.carrier-workspace #cl-single-view {
+    display:grid !important;
+    grid-template-columns:minmax(0,2.35fr) minmax(220px,.85fr) !important;
+    flex:1 1 0% !important;
+    width:100% !important;
+    height:0 !important;
+    min-height:0 !important;
+    overflow:hidden !important;
+    align-items:stretch !important;
+  }
+  body.carrier-workspace #cl-single-view > div:first-child {
+    grid-column:1 !important;
+    display:flex !important;
+    align-items:flex-start !important;
+    justify-content:center !important;
+    width:auto !important;
+    height:100% !important;
+    max-height:100% !important;
+    min-width:0 !important;
+    min-height:0 !important;
+    overflow:auto !important;
+    padding:28px 18px 16px !important;
+    box-sizing:border-box !important;
+  }
+  body.carrier-workspace #cl-single-view > div:last-child {
+    grid-column:2 !important;
+    display:flex !important;
+    flex-direction:column !important;
+    width:auto !important;
+    height:100% !important;
+    max-height:100% !important;
+    min-width:0 !important;
+    min-height:0 !important;
+    overflow:hidden !important;
+  }
+  body.carrier-workspace #cl-single-view > div:last-child > div:first-child { flex:0 0 auto !important; }
+  body.carrier-workspace #cl-generated-list {
+    flex:1 1 0% !important;
+    min-height:0 !important;
+    max-height:none !important;
+    overflow-y:auto !important;
+  }
+  body.carrier-workspace #cl-mockup-box {
+    flex:0 1 auto !important;
+    align-self:center !important;
+    margin:3px auto 0 !important;
+    max-width:100% !important;
+    min-width:0 !important;
+  }
+  body.carrier-workspace #cl-preview-canvas { display:block !important; max-width:100% !important; height:auto !important; }
+  body.carrier-workspace #cl-grid-view { flex:1 1 0% !important; min-height:0 !important; max-height:none !important; overflow:auto !important; }
+
+  @media(max-width:1200px) and (min-width:901px) {
+    body.carrier-workspace .carrier-preview-toolbar { padding:12px 14px !important; gap:9px !important; }
+    body.carrier-workspace .carrier-toolbar-primary,
+    body.carrier-workspace .carrier-toolbar-secondary { gap:7px !important; }
+    body.carrier-workspace .carrier-toolbar-settings,
+    body.carrier-workspace .carrier-toolbar-actions { gap:6px !important; }
+    body.carrier-workspace .carrier-preview-toolbar .carrier-control-chip { padding:6px 8px !important; }
+    body.carrier-workspace #cl-single-view { grid-template-columns:minmax(0,1.8fr) minmax(190px,.8fr) !important; }
+  }
+  @media(max-width:1050px) and (min-width:901px) {
+    body.carrier-workspace #view-carrier { grid-template-columns:minmax(280px,var(--carrier-settings-width,40%)) 12px minmax(0,1fr) !important; }
+    body.carrier-workspace .carrier-toolbar-primary,
+    body.carrier-workspace .carrier-toolbar-secondary { flex-wrap:wrap !important; }
+  }
+  @media(max-width:900px) {
+    body.carrier-workspace main {
+      width:100% !important;
+      height:auto !important;
+      max-height:none !important;
+      min-height:0 !important;
+      overflow:visible !important;
+      padding:10px 12px 18px !important;
+    }
+    body.carrier-workspace #view-carrier {
+      grid-template-columns:minmax(0,1fr) !important;
+      grid-template-rows:auto !important;
+      height:auto !important;
+      max-height:none !important;
+      min-height:0 !important;
+      overflow:visible !important;
+    }
+    body.carrier-workspace #view-carrier > div:first-child {
+      grid-column:1 !important;
+      grid-row:1 !important;
+      height:auto !important;
+      max-height:none !important;
+      overflow:visible !important;
+      padding:0 !important;
+    }
+    body.carrier-workspace #view-carrier > #carrier-resizer { display:none !important; }
+    body.carrier-workspace #view-carrier > #carrier-preview-column {
+      grid-column:1 !important;
+      grid-row:2 !important;
+      height:auto !important;
+      max-height:none !important;
+      overflow:visible !important;
+    }
+    body.carrier-workspace #carrier-preview-column > .theme-card {
+      height:auto !important;
+      max-height:none !important;
+      min-height:0 !important;
+      overflow:visible !important;
+    }
+    body.carrier-workspace .carrier-toolbar-primary,
+    body.carrier-workspace .carrier-toolbar-secondary,
+    body.carrier-workspace .carrier-toolbar-settings,
+    body.carrier-workspace .carrier-toolbar-actions { flex-wrap:wrap !important; }
+    body.carrier-workspace #cl-single-view {
+      grid-template-columns:minmax(0,1fr) !important;
+      height:auto !important;
+      min-height:0 !important;
+      overflow:visible !important;
+    }
+    body.carrier-workspace #cl-single-view > div:first-child {
+      grid-column:1 !important;
+      height:auto !important;
+      min-height:0 !important;
+      overflow:auto !important;
+      padding:18px 12px !important;
+    }
+    body.carrier-workspace #cl-single-view > div:last-child {
+      grid-column:1 !important;
+      height:320px !important;
+      min-height:260px !important;
+      overflow:hidden !important;
+    }
+  }
+</style>
 
 </body>
 </html>

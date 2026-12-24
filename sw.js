@@ -1,7 +1,7 @@
 // Backrooms caches only these public app files, scoped to this installation.
 const base=new URL(self.registration.scope);
 const prefix='backrooms:'+base.pathname+':shell:';
-const cacheName=prefix+'2ae6c8bc954a0931';
+const cacheName=prefix+'4162d580c4172954';
 const paths=['index.html','manifest.webmanifest','favicon.ico','backrooms-apple.png','backrooms-192.png','backrooms-512.png','backrooms-maskable.png'];
 const urls=paths.map(p=>new URL(p,base).href);
 self.addEventListener('install',event=>event.waitUntil((async()=>{
